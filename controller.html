@@ -24,7 +24,7 @@ h1{font-family:'Bungee',Impact,sans-serif;font-size:clamp(2rem,5vw,5rem);margin:
 .pop{position:absolute;right:0;top:0;font-family:'Bungee',Impact,sans-serif;font-size:2rem;color:var(--sun);animation:fly 1.3s ease-out forwards;pointer-events:none}
 @keyframes fly{to{transform:translateY(-70px);opacity:0}}
 .mid{display:flex;align-items:center;justify-content:center;gap:2vw;margin-top:6px}
-svg.house{flex:1 1 0;min-width:0;max-width:min(560px,55vh);overflow:visible}
+svg.house{flex:1 1 0;min-width:0;max-width:min(700px,64vh);overflow:visible}
 .glow{fill:none;transform-origin:200px 330px;animation:ring calc(var(--beat)*1s) ease-out infinite}
 .g1{stroke:var(--pink);stroke-width:4}.g2{stroke:var(--cyan);stroke-width:3;animation-delay:calc(var(--beat)*.5s)}
 @keyframes ring{0%{opacity:calc(.3 + .5*var(--amp));transform:scale(.6)}100%{opacity:0;transform:scale(calc(1.1 + .5*var(--amp)))}}
@@ -59,15 +59,22 @@ svg.house{flex:1 1 0;min-width:0;max-width:min(560px,55vh);overflow:visible}
 .ct{margin-top:14px;font-family:'Bungee',Impact,sans-serif;font-size:clamp(1.5rem,3vw,3rem);color:var(--sun);text-shadow:2px 2px 0 var(--pink);background:rgba(15,6,48,.8);padding:6px 18px;border-radius:14px;display:inline-block}
 .out .ct::after{content:'';animation:dots 1.2s steps(4) infinite}
 @keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
-.np{margin-top:12px;display:flex;align-items:center;gap:14px;background:rgba(15,6,48,.75);border:3px solid var(--cyan);border-radius:16px;padding:10px 18px}
-.np[hidden]{display:none}
-.np img{width:clamp(48px,7vw,96px);aspect-ratio:1;border-radius:10px;object-fit:cover}
-.np img[hidden]{display:none}
-.np small{display:block;font-size:.8rem;color:var(--cyan);font-weight:600}
-.np b{font-family:'Bungee',Impact,sans-serif;font-size:clamp(1rem,2.4vw,2.2rem);color:var(--sun);font-weight:400;overflow-wrap:anywhere}
-.ei{display:flex;gap:3px;align-items:flex-end;height:32px}
-.ei i{width:6px;height:100%;background:var(--pink);transform-origin:bottom;animation:eq calc(var(--beat)*1s) ease-in-out infinite alternate}
-.ei i:nth-child(2){animation-delay:calc(var(--beat)*.3s)}.ei i:nth-child(3){animation-delay:calc(var(--beat)*.6s)}
+.wins{transform-box:fill-box;transform-origin:center;transition:opacity .7s ease,transform .7s ease}
+.playing .wins{opacity:0;transform:scale(.6)}
+.pi{width:100%;height:100%;display:flex;align-items:center;gap:12px;color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;opacity:0;transform:scale(.85);transition:opacity .6s ease .2s,transform .8s cubic-bezier(.2,1.4,.4,1) .2s;pointer-events:none}
+.playing .pi{opacity:1;transform:none}
+.cov{flex:0 0 112px;height:112px;border-radius:10px;overflow:hidden;background:var(--pink);border:3px solid var(--sun);display:grid;place-items:center;font-size:44px;animation:cp calc(var(--beat)*1s) ease-in-out infinite alternate}
+.cov img{width:100%;height:100%;object-fit:cover;display:block}
+.cov [hidden]{display:none}
+@keyframes cp{to{transform:scale(calc(1 + .04*var(--amp)))}}
+.tx{min-width:0;flex:1;display:flex;flex-direction:column;gap:6px}
+.tx b{font-family:'Bungee',Impact,sans-serif;font-weight:400;font-size:19px;line-height:1.15;color:var(--sun);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.tx b.s{font-size:13px}
+.tx span{font-size:14px;font-weight:600;color:var(--cyan);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr{height:5px;border-radius:9px;background:#0f0630;overflow:hidden;margin-top:2px}
+.pr i{display:block;height:100%;width:0;background:var(--pink)}
+.swap .tx,.swap .cov img{animation:sw .6s ease-out}
+@keyframes sw{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 /* views */
 body.disp #panel{display:none}
 body.ctl .stage,body.ctl #callbox,body.ctl #hint{display:none}
@@ -98,23 +105,23 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <div class="bpm" id="bpmbox"><div class="n" id="n">70</div><div class="l">BPM</div></div>
   </header>
   <div class="mid">
-    <svg class="house" viewBox="0 0 400 360" role="img" aria-label="Pulserend glazen huis">
+    <svg class="house" id="house" viewBox="0 0 400 360" role="img" aria-label="Pulserend glazen huis">
       <circle class="glow g1" cx="200" cy="330" r="150"/>
       <circle class="glow g2" cx="200" cy="330" r="150"/>
       <g class="hb">
         <polygon class="hs" points="200,20 360,140 40,140"/>
         <rect class="hs" x="60" y="140" width="280" height="190"/>
-        <rect class="w w1" x="80" y="160" width="70" height="60" rx="6"/>
+        <g class="wins"><rect class="w w1" x="80" y="160" width="70" height="60" rx="6"/>
         <rect class="w w2" x="165" y="160" width="70" height="60" rx="6"/>
         <rect class="w w3" x="250" y="160" width="70" height="60" rx="6"/>
         <rect class="w w4" x="80" y="240" width="70" height="70" rx="6"/>
         <rect class="w w5" x="250" y="240" width="70" height="70" rx="6"/>
-        <rect class="w w6" x="165" y="250" width="70" height="80" rx="6"/>
+        <rect class="w w6" x="165" y="250" width="70" height="80" rx="6"/></g>
+        <foreignObject id="pl" x="66" y="148" width="268" height="176"><div xmlns="http://www.w3.org/1999/xhtml" class="pi"><div class="cov"><img id="npi" alt="" hidden><span id="npn">♪</span></div><div class="tx"><b id="npt"></b><span id="npa"></span><div class="pr"><i id="npp"></i></div></div></div></foreignObject>
         <circle cx="200" cy="85" r="16" style="fill:var(--pink)"/>
       </g>
     </svg>
   </div>
-  <div class="np" id="np" hidden><img id="npi" alt="" hidden><div class="ei" aria-hidden="true"><i></i><i></i><i></i></div><div><small>Nu aan het spelen</small><b id="npt"></b></div></div>
   <div class="bars" id="bars" aria-hidden="true"></div>
   <div class="goal"><div class="bar"><i id="bar"></i></div><p id="gt"></p></div>
 </main>
@@ -148,7 +155,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   <div class="r"><button id="sp-login">Inloggen met Spotify</button><button id="sp-out" class="alt">Uitloggen</button></div>
   <div class="r"><button id="sp-prev" class="alt">⏮ Vorige</button><button id="sp-play" class="alt">⏯ Pauze of play</button><button id="sp-next" class="alt">⏭ Volgende</button></div>
   <p id="spst">Spotify: nog niet gekoppeld.</p>
-  <label><input type="checkbox" data-k="np"> Toon balk met nummer op het scherm</label>
+  <label><input type="checkbox" data-k="np"> Toon het nummer in het huis</label>
   <label>Handmatig (overschrijft Spotify)<input type="text" data-k="manual" placeholder="bijv. Daft Punk, One More Time"></label>
   <h3>BPM</h3>
   <label>Start-bpm<input type="number" data-k="start" min="40" max="200"></label>
@@ -268,16 +275,24 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 
   // Spotify via je eigen developer-app (PKCE, geen server nodig)
   var SCOPES='user-read-currently-playing user-read-playback-state user-modify-playback-state';
-  var redirectUri=location.origin+location.pathname,spText='',cover='',spBusy=false,spWait=0;
+  var redirectUri=location.origin+location.pathname,spText='',spTitle='',spArtist='',spDur=0,spProg=0,spT0=0,lastKey='',cover='',spBusy=false,spWait=0;
   function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
   function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
   window.renderNp=renderNp;
   function renderNp(){
-    var man=(S.manual||'').trim(),x=man||spText,el=$('np'),im=$('npi');
-    el.hidden=!(S.np&&x);$('npt').textContent=x;
-    var c=(!man&&/^https:\/\//.test(cover))?cover:'';
-    if(c){im.src=c;im.hidden=false;}else{im.removeAttribute('src');im.hidden=true;}
+    var man=(S.manual||'').trim(),title=man||spTitle,artist=man?'':spArtist,on=!!(S.np&&title),h=$('house');
+    if(title){
+      var key=title+'|'+artist;
+      if(key!==lastKey){
+        lastKey=key;$('npt').textContent=title;$('npt').className=title.length>26?'s':'';$('npa').textContent=artist;
+        var c=(!man&&/^https:\/\//.test(cover))?cover:'',im=$('npi');
+        if(c){im.src=c;im.hidden=false;$('npn').hidden=true;}else{im.removeAttribute('src');im.hidden=true;$('npn').hidden=false;}
+        if(h.classList.contains('playing')){var p=$('pl');p.classList.remove('swap');void p.getBoundingClientRect();p.classList.add('swap');}
+      }
+    }
+    h.classList.toggle('playing',on);
   }
+  setInterval(function(){var el=$('npp');if(!el)return;var on=$('house').classList.contains('playing')&&spDur&&!(S.manual||'').trim();el.style.width=on?Math.min(100,(spProg+Date.now()-spT0)/spDur*100)+'%':'0';},500);
   function spStatus(s){$('spst').textContent='Spotify: '+s;send({t:'sp',s:s});}
   async function token(){
     var t=JSON.parse(lsGet('sp_tok')||'null');if(!t)return null;
@@ -294,17 +309,17 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   async function poll(){
     if(spBusy||Date.now()<spWait)return;spBusy=true;
     try{
-      if(!lsGet('sp_tok')){spText='';cover='';renderNp();spStatus('niet gekoppeld, log in op de controller');return;}
+      if(!lsGet('sp_tok')){spTitle=spArtist=spText='';cover='';spDur=0;renderNp();spStatus('niet gekoppeld, log in op de controller');return;}
       var r=await api('GET','/me/player/currently-playing?additional_types=episode');
       if(!r){spStatus('opnieuw inloggen op de controller');return;}
       if(r.status===429){spWait=Date.now()+((+r.headers.get('Retry-After')||10)*1000);return;}
-      if(r.status===204){spText='';cover='';renderNp();spStatus('verbonden, er speelt niets');return;}
+      if(r.status===204){spTitle=spArtist=spText='';cover='';spDur=0;renderNp();spStatus('verbonden, er speelt niets');return;}
       if(r.status===403){spStatus('geen toegang: staat je account bij User Management, en heeft de app-eigenaar Premium?');return;}
       if(!r.ok){spStatus('fout '+r.status);return;}
       var j=await r.json(),it=j.item;
-      if(!it||j.is_playing===false){spText='';cover='';renderNp();spStatus(it?'gepauzeerd':'verbonden, er speelt niets');return;}
+      if(!it||j.is_playing===false){spTitle=spArtist=spText='';cover='';spDur=0;renderNp();spStatus(it?'gepauzeerd':'verbonden, er speelt niets');return;}
       var a=(it.artists||[]).map(function(x){return x.name;}).join(', ')||(it.show&&it.show.name)||'';
-      spText=a?a+' - '+it.name:it.name;
+      spArtist=a;spTitle=it.name;spText=a?a+' - '+it.name:it.name;spDur=it.duration_ms||0;spProg=j.progress_ms||0;spT0=Date.now();
       var im=(it.album&&it.album.images)||it.images||[];cover=im.length?im[0].url:'';
       renderNp();spStatus('speelt nu: '+spText);
     }catch(e){spStatus('geen verbinding met Spotify');}
