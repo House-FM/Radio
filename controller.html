@@ -57,18 +57,18 @@ h1{font-family:'Bungee',Impact,sans-serif;font-size:clamp(2rem,5vw,5rem);margin:
 .ct{margin-top:14px;font-family:'Bungee',Impact,sans-serif;font-size:clamp(1.5rem,3vw,3rem);color:var(--sun);text-shadow:2px 2px 0 var(--pink);background:rgba(15,6,48,.8);padding:6px 18px;border-radius:14px;display:inline-block}
 .out .ct::after{content:'';animation:dots 1.2s steps(4) infinite}
 @keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
-.hw{position:relative;flex:1 1 0;min-width:0;max-width:min(700px,64vh);container-type:inline-size;animation:bob calc(var(--beat)*2s) ease-in-out infinite alternate}
-svg.house{width:100%;display:block;overflow:visible}
+.hw{position:relative;flex:1 1 0;min-width:0;max-width:min(700px,64vh);--u:7px;animation:bob calc(var(--beat)*2s) ease-in-out infinite alternate}
+svg.house{width:100%;display:block;overflow:visible;transform-origin:50% 92%}
 .pl{position:absolute;left:15%;top:38.9%;width:70%;height:52.8%;pointer-events:none}
-.pi{width:100%;height:100%;display:flex;align-items:center;gap:3cqw;padding:0 2cqw;color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;opacity:0;transform:scale(.85);transition:opacity .6s ease .2s,transform .8s cubic-bezier(.2,1.4,.4,1) .2s}
-.cov{flex:0 0 28cqw;height:28cqw;border-radius:2.5cqw;overflow:hidden;background:var(--pink);border:.8cqw solid var(--sun);display:grid;place-items:center;font-size:11cqw;animation:cp calc(var(--beat)*1s) ease-in-out infinite alternate}
+.pi{width:100%;height:100%;display:flex;align-items:center;gap:calc(3*var(--u));padding:0 calc(2*var(--u));color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;opacity:0;transform:scale(.85);transition:opacity .6s ease .2s,transform .8s cubic-bezier(.2,1.4,.4,1) .2s}
+.cov{flex:0 0 calc(28*var(--u));height:calc(28*var(--u));border-radius:calc(2.5*var(--u));overflow:hidden;background:var(--pink);border:calc(.8*var(--u)) solid var(--sun);display:grid;place-items:center;font-size:calc(11*var(--u));animation:cp calc(var(--beat)*1s) ease-in-out infinite alternate}
 .cov img{width:100%;height:100%;object-fit:cover;display:block}
 .cov [hidden]{display:none}
-.tx{min-width:0;flex:1;display:flex;flex-direction:column;gap:1.5cqw}
-.tx b{font-family:'Bungee',Impact,sans-serif;font-weight:400;font-size:4.75cqw;line-height:1.15;color:var(--sun);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.tx b.s{font-size:3.4cqw}
-.tx span{font-size:3.5cqw;font-weight:600;color:var(--cyan);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pr{height:1.3cqw;border-radius:9px;background:#0f0630;overflow:hidden;margin-top:.5cqw}
+.tx{min-width:0;flex:1;display:flex;flex-direction:column;gap:calc(1.5*var(--u))}
+.tx b{font-family:'Bungee',Impact,sans-serif;font-weight:400;font-size:calc(4.75*var(--u));line-height:1.15;color:var(--sun);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.tx b.s{font-size:calc(3.4*var(--u))}
+.tx span{font-size:calc(3.5*var(--u));font-weight:600;color:var(--cyan);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr{height:calc(1.3*var(--u));border-radius:9px;background:#0f0630;overflow:hidden;margin-top:calc(.5*var(--u))}
 .pr i{display:block;height:100%;width:0;background:var(--pink)}
 .wins{transform-box:fill-box;transform-origin:center;transition:opacity .7s ease,transform .7s ease}
 .playing .wins{opacity:0;transform:scale(.6)}
@@ -76,6 +76,9 @@ svg.house{width:100%;display:block;overflow:visible}
 @keyframes cp{to{transform:scale(calc(1 + .04*var(--amp)))}}
 .swap .tx,.swap .cov img{animation:sw .6s ease-out}
 @keyframes sw{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.bars.js i{animation:none}
+.sb{font-weight:600;font-size:clamp(.9rem,1.8vw,1.6rem);color:var(--pink);letter-spacing:.08em;margin-top:2px}
+.sb[hidden]{display:none}
 /* views */
 body.disp #panel{display:none}
 body.ctl .stage,body.ctl #callbox,body.ctl #hint{display:none}
@@ -119,7 +122,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 <main class="stage">
   <header class="top">
     <div><h1 id="t">House FM</h1><p class="sub" id="s"></p></div>
-    <div class="bpm" id="bpmbox"><div class="n" id="n">70</div><div class="l">BPM</div></div>
+    <div class="bpm" id="bpmbox"><div class="n" id="n">70</div><div class="l">BPM</div><div class="sb" id="sb" hidden></div></div>
   </header>
   <div class="mid">
     <div class="hw" id="house"><svg class="house" viewBox="0 0 400 360" role="img" aria-label="Pulserend glazen huis">
@@ -153,7 +156,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <div class="tm" id="tk-time">--:--</div>
     <div class="tb"><i id="tk-bar"></i></div>
     <div class="r"><button id="tk-drop">Bas komt NU (D)</button><button id="tk-m5" class="alt">−5 s</button><button id="tk-p5" class="alt">+5 s</button><button id="tk-man" class="alt">Handmatige timer</button></div>
-    <label>Praattijd van dit nummer (seconden tot de bas): <input type="number" id="tk-sec" min="0" step="1"></label>
+    <label>Praattijd van dit nummer (seconden tot de bas): <input type="number" id="tk-sec" min="0" step="0.5"></label>
+    <label>BPM van dit nummer: <input type="number" id="tk-bpm" min="40" max="220" step="0.5"></label>
+    <div class="r"><button id="tk-tap" class="alt">Tik de maat (T)</button></div>
     <p id="vwhy" style="font-size:.85rem;margin:2px 0 0"></p>
     <p id="vst" style="font-size:.85rem;margin:2px 0 0"></p>
     <div class="r"><button id="tk-vt" class="alt">Test volume (zacht, dan hard)</button></div>
@@ -168,6 +173,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <span><kbd>M</kbd></span><span>Beat aan of uit</span>
     <span><kbd>P</kbd> <kbd>N</kbd> <kbd>V</kbd></span><span>Spotify: pauze of play, volgende, vorige (Premium)</span>
     <span><kbd>D</kbd></span><span>Bas komt nu: legt de praattijd van dit nummer vast</span>
+    <span><kbd>T</kbd></span><span>Tik de maat mee (4+ keer): stelt de BPM van dit nummer in</span>
     <span><kbd>F</kbd></span><span>Volledig scherm (op het scherm-tabblad)</span>
   </div>
   <h3>Donatie erbij</h3>
@@ -214,7 +220,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   try{Object.assign(S,JSON.parse(localStorage.getItem('housefm')||'{}'));}catch(e){}
   function save(){try{localStorage.setItem('housefm',JSON.stringify(S));}catch(e){}}
   function fmt(x){return Number(x).toLocaleString('nl-NL',{maximumFractionDigits:2});}
-  var cur=-1,shown=0,raf,ctx,bc,beatOn=false,view='disp';
+  var M={bpm:0,rem:null,pl:false,ts:0},cur=-1,shown=0,raf,ctx,bc,beatOn=false,view='disp';
   try{bc=new BroadcastChannel('housefm');}catch(e){}
   function send(m){try{bc&&bc.postMessage(m);}catch(e){}}
 
@@ -285,6 +291,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     var m=e.data||{};
     if(m.t==='s'){Object.assign(S,m.S);apply();sync();}
     else if(m.t==='sp'){var q=$('spst');if(q)q.textContent='Spotify: '+m.s;}
+    else if(m.t==='m'){M={bpm:m.bpm,rem:m.rem,pl:m.pl,ts:Date.now()};}
     else if(view==='disp'){if(m.t==='pop')pop(m.n);else if(m.t==='call')showCall(m.k);else if(m.t==='beat'){beatOn=m.on;playBeat(m.on);}}
   };
   addEventListener('storage',function(e){if(e.key==='housefm'&&e.newValue){try{Object.assign(S,JSON.parse(e.newValue));apply();sync();}catch(x){}}});
@@ -395,7 +402,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     $('sp-prev').onclick=function(){pb('prev');};$('sp-play').onclick=function(){pb('toggle');};$('sp-next').onclick=function(){pb('next');};
     addEventListener('keydown',function(e){
       if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
-      var k=e.key.toLowerCase();if(k==='p')pb('toggle');else if(k==='n')pb('next');else if(k==='v')pb('prev');else if(k==='d')dropNow();
+      var k=e.key.toLowerCase();if(k==='p')pb('toggle');else if(k==='n')pb('next');else if(k==='v')pb('prev');else if(k==='d')dropNow();else if(k==='t')tap();
     });
     finishLogin();
   }
@@ -409,30 +416,32 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   var PRE=[
     {all:['mk','17'],s:11.5},
     {all:['free'],not:['mind','your'],s:16},
-    {all:['levels'],s:22},
-    {all:['waiting for love'],s:6},
-    {all:['calvin','summer'],s:49},
+    {all:['levels'],s:22,b:126},
+    {all:['waiting for love'],s:6,b:128},
+    {all:['calvin','summer'],s:49,b:128},
     {all:['free','mind'],s:43},
     {all:['nanana'],s:35},
-    {all:['children'],s:26},
-    {all:['out of my head'],s:13},
+    {all:['children'],s:26,b:136},
+    {all:['out of my head'],s:13,b:126},
     {all:['hardcore vibes'],s:29}
   ];
   function preset(){
     var n=(spName||'').toLowerCase().replace(/[’'`]/g,'');
     for(var i=0;i<PRE.length;i++){var q=PRE[i];
-      if(q.all.every(function(k){return n.indexOf(k)>-1;})&&!(q.not||[]).some(function(k){return n.indexOf(k)>-1;}))return q.s;}
+      if(q.all.every(function(k){return n.indexOf(k)>-1;})&&!(q.not||[]).some(function(k){return n.indexOf(k)>-1;}))return q;}
     return null;
   }
-  function talkSec(){if(!spId)return 0;var t=times[spId];if(t)return t.s;var p=preset();return p!==null?p:(S.dflt||0);}
+  function talkSec(){if(!spId)return 0;var t=times[spId];if(t)return t.s;var p=preset();return p?p.s:(S.dflt||0);}
+  function songBpm(){if(!spId)return 0;var t=times[spId];if(t&&t.b)return t.b;var p=preset();return p&&p.b?p.b:0;}
+  function upd(f){if(!spId)return;var t=times[spId]||{s:talkSec()};t.n=spName;for(var k in f)t[k]=f[k];times[spId]=t;saveTimes();renderList();}
   function posMs(){return spPlaying?spProg+Date.now()-spT0:spProg;}
-  function setTalk(sec){if(!spId)return;times[spId]={s:Math.max(0,Math.round(sec)),n:spName};saveTimes();renderList();tick();}
+  function setTalk(sec){upd({s:Math.max(0,Math.round(sec*10)/10)});tick();}
   function dropNow(){if(!spId){return;}setTalk(posMs()/1000);}
   function renderList(){
     var box=$('tk-list');box.textContent='';
     Object.keys(times).forEach(function(id){
       var t=times[id],a=document.createElement('span'),b=document.createElement('b'),x=document.createElement('button');
-      a.textContent=t.n||id;b.textContent=mmss(t.s);x.textContent='✕';x.setAttribute('aria-label','Verwijder tijd van '+(t.n||id));
+      a.textContent=t.n||id;b.textContent=mmss(t.s)+(t.b?' · '+t.b+' bpm':'');x.textContent='✕';x.setAttribute('aria-label','Verwijder tijd van '+(t.n||id));
       x.onclick=function(){delete times[id];saveTimes();renderList();};
       box.appendChild(a);box.appendChild(b);box.appendChild(x);
     });
@@ -478,6 +487,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     var nc='tk '+cls;if(box.className!==nc)box.className=nc;
     $('tk-state').textContent=label;$('tk-song').textContent=sg;$('tk-time').textContent=tm;$('tk-bar').style.width=(frac*100)+'%';
     var inp=$('tk-sec');if(document.activeElement!==inp)inp.value=spId?ts:'';
+    var bi=$('tk-bpm');if(document.activeElement!==bi)bi.value=spId?(songBpm()||''):'';
     $('tk-man').textContent=man?'Stop handmatige timer':'Handmatige timer';
     var why=!S.volauto?'Auto-volume staat uit (zet het aan bij Praat-timer onderaan).':!spId?'Er speelt niets (volgens Spotify).':!spPlaying?'Gepauzeerd.':ts<=0?'Dit nummer heeft geen praattijd, dus geen volume-regeling.':man?'Handmatige timer: volume wordt niet geregeld.':'Auto-volume actief.';
     $('vwhy').textContent=why;
@@ -486,13 +496,37 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
       var soft=Math.min(100,Math.max(0,S.soft)),loud=Math.min(100,Math.max(0,S.loud)),f=Math.min(1,Math.max(0,1-(ts*1000-posMs())/2000));
       vol(Math.round((soft+(loud-soft)*f)/5)*5);
     }else if(lastVol!==-1&&lastVol!==Math.round(S.loud)&&spPlaying&&(!S.volauto||ts===0)){vol(Math.round(S.loud));}
+    send({t:'m',bpm:songBpm(),rem:(spId&&ts>0)?ts*1000-posMs():null,pl:!!(spPlaying&&spId)});
   }
-  $('tk-sec').addEventListener('input',function(){var v=parseFloat(this.value);if(spId&&v>=0){times[spId]={s:Math.round(v),n:spName};saveTimes();renderList();}});
+  $('tk-sec').addEventListener('input',function(){var v=parseFloat(this.value);if(v>=0)upd({s:Math.round(v*10)/10});});
+  $('tk-bpm').addEventListener('input',function(){var v=parseFloat(this.value);if(v>=40&&v<=220)upd({b:v});});
+  var taps=[];function tap(){var n=Date.now();if(taps.length&&n-taps[taps.length-1]>2000)taps=[];taps.push(n);taps=taps.slice(-9);if(taps.length>=4){var d=(taps[taps.length-1]-taps[0])/(taps.length-1);upd({b:Math.round(60000/d*2)/2});}}
+  $('tk-tap').onclick=tap;
   $('tk-drop').onclick=dropNow;
   $('tk-m5').onclick=function(){setTalk(Math.max(0,talkSec()-5));};
   $('tk-p5').onclick=function(){setTalk(talkSec()+5);};
   $('tk-man').onclick=function(){if(man){man=null;}else{var s=talkSec()||30;man={end:Date.now()+s*1000,total:s};}tick();};
   renderList();setInterval(tick,250);tick();
+
+  // maat van het huis meten (werkt in alle browsers)
+  function setU(){var h=$('house');h.style.setProperty('--u',(h.clientWidth/100)+'px');}
+  setU();addEventListener('resize',setU);try{new ResizeObserver(setU).observe($('house'));}catch(e){}
+  // beweging op het nummer: bars en huis volgen de maat van het nummer, het huis schudt vanaf de bas
+  var brs=[].slice.call($('bars').children),RB=brs.map(function(){return .4+Math.random()*.6;}),svgH=document.querySelector('svg.house');
+  function frame(){
+    var now=Date.now(),recent=now-M.ts<3000,sb=$('sb');
+    if(recent&&M.bpm>0){sb.hidden=false;sb.textContent='NUMMER · '+Math.round(M.bpm*10)/10+' BPM';}else sb.hidden=true;
+    if(!(recent&&M.pl)){$('bars').classList.remove('js');svgH.style.transform='';requestAnimationFrame(frame);return;}
+    var bpm=M.bpm>0?M.bpm:(cur>0?cur:100),B=60000/bpm,t=M.rem===null?-(now%1e9):M.rem-(now-M.ts);
+    var on=M.rem===null||t<=0,m=((t%B)+B)%B,since=(B-m)%B,idx=Math.round((t+since)/B),pulse=Math.exp(-since/(B*.28)),k=on?1:.12;
+    $('bars').classList.add('js');
+    for(var i=0;i<brs.length;i++){var h=.12+k*pulse*RB[i]*.85+(on?.1*Math.abs(Math.sin(now/170+i)):0);brs[i].style.transform='scaleY('+Math.min(1,h).toFixed(3)+')';}
+    if(on){var rot=(idx%2?1:-1)*3.5*pulse,tx=Math.sin(now/38)*7*pulse;
+      svgH.style.transform='translate('+tx.toFixed(1)+'px,'+(-22*pulse).toFixed(1)+'px) rotate('+rot.toFixed(2)+'deg) scale('+(1+.08*pulse).toFixed(3)+')';}
+    else svgH.style.transform='scale('+(1+.015*pulse).toFixed(3)+')';
+    requestAnimationFrame(frame);
+  }
+  if(view==='disp')requestAnimationFrame(frame);
   apply();sync();renderNp();
 })();
 </script>
