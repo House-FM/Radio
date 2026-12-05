@@ -24,7 +24,6 @@ h1{font-family:'Bungee',Impact,sans-serif;font-size:clamp(2rem,5vw,5rem);margin:
 .pop{position:absolute;right:0;top:0;font-family:'Bungee',Impact,sans-serif;font-size:2rem;color:var(--sun);animation:fly 1.3s ease-out forwards;pointer-events:none}
 @keyframes fly{to{transform:translateY(-70px);opacity:0}}
 .mid{display:flex;align-items:center;justify-content:center;gap:2vw;margin-top:6px}
-svg.house{flex:1 1 0;min-width:0;max-width:min(700px,64vh);overflow:visible}
 .glow{fill:none;transform-origin:200px 330px;animation:ring calc(var(--beat)*1s) ease-out infinite}
 .g1{stroke:var(--pink);stroke-width:4}.g2{stroke:var(--cyan);stroke-width:3;animation-delay:calc(var(--beat)*.5s)}
 @keyframes ring{0%{opacity:calc(.3 + .5*var(--amp));transform:scale(.6)}100%{opacity:0;transform:scale(calc(1.1 + .5*var(--amp)))}}
@@ -33,7 +32,6 @@ svg.house{flex:1 1 0;min-width:0;max-width:min(700px,64vh);overflow:visible}
 .w1,.w5{fill:var(--pink)}.w2,.w6{fill:var(--sun)}.w3,.w4{fill:var(--cyan)}
 .w2,.w6{animation-delay:calc(var(--beat)*.25s)}.w3,.w4{animation-delay:calc(var(--beat)*.5s)}.w5{animation-delay:calc(var(--beat)*.75s)}
 @keyframes pulse{from{opacity:calc(.85 - .5*var(--amp));transform:scale(calc(1 - .14*var(--amp)))}to{opacity:1;transform:scale(1)}}
-.hb{animation:bob calc(var(--beat)*2s) ease-in-out infinite alternate}
 @keyframes bob{to{transform:translateY(calc(var(--amp)*-9px))}}
 .bars{display:flex;gap:4px;align-items:flex-end;height:70px;margin-top:6px}
 .bars i{flex:1;background:linear-gradient(var(--pink),var(--sun));border-radius:3px 3px 0 0;height:100%;transform-origin:bottom;transform:scaleY(.15);animation:eq calc(var(--beat)*var(--r)*1s) ease-in-out infinite alternate}
@@ -59,20 +57,23 @@ svg.house{flex:1 1 0;min-width:0;max-width:min(700px,64vh);overflow:visible}
 .ct{margin-top:14px;font-family:'Bungee',Impact,sans-serif;font-size:clamp(1.5rem,3vw,3rem);color:var(--sun);text-shadow:2px 2px 0 var(--pink);background:rgba(15,6,48,.8);padding:6px 18px;border-radius:14px;display:inline-block}
 .out .ct::after{content:'';animation:dots 1.2s steps(4) infinite}
 @keyframes dots{0%{content:''}25%{content:'.'}50%{content:'..'}75%{content:'...'}}
-.wins{transform-box:fill-box;transform-origin:center;transition:opacity .7s ease,transform .7s ease}
-.playing .wins{opacity:0;transform:scale(.6)}
-.pi{width:100%;height:100%;display:flex;align-items:center;gap:12px;color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;opacity:0;transform:scale(.85);transition:opacity .6s ease .2s,transform .8s cubic-bezier(.2,1.4,.4,1) .2s;pointer-events:none}
-.playing .pi{opacity:1;transform:none}
-.cov{flex:0 0 112px;height:112px;border-radius:10px;overflow:hidden;background:var(--pink);border:3px solid var(--sun);display:grid;place-items:center;font-size:44px;animation:cp calc(var(--beat)*1s) ease-in-out infinite alternate}
+.hw{position:relative;flex:1 1 0;min-width:0;max-width:min(700px,64vh);container-type:inline-size;animation:bob calc(var(--beat)*2s) ease-in-out infinite alternate}
+svg.house{width:100%;display:block;overflow:visible}
+.pl{position:absolute;left:15%;top:38.9%;width:70%;height:52.8%;pointer-events:none}
+.pi{width:100%;height:100%;display:flex;align-items:center;gap:3cqw;padding:0 2cqw;color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;opacity:0;transform:scale(.85);transition:opacity .6s ease .2s,transform .8s cubic-bezier(.2,1.4,.4,1) .2s}
+.cov{flex:0 0 28cqw;height:28cqw;border-radius:2.5cqw;overflow:hidden;background:var(--pink);border:.8cqw solid var(--sun);display:grid;place-items:center;font-size:11cqw;animation:cp calc(var(--beat)*1s) ease-in-out infinite alternate}
 .cov img{width:100%;height:100%;object-fit:cover;display:block}
 .cov [hidden]{display:none}
-@keyframes cp{to{transform:scale(calc(1 + .04*var(--amp)))}}
-.tx{min-width:0;flex:1;display:flex;flex-direction:column;gap:6px}
-.tx b{font-family:'Bungee',Impact,sans-serif;font-weight:400;font-size:19px;line-height:1.15;color:var(--sun);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.tx b.s{font-size:13px}
-.tx span{font-size:14px;font-weight:600;color:var(--cyan);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pr{height:5px;border-radius:9px;background:#0f0630;overflow:hidden;margin-top:2px}
+.tx{min-width:0;flex:1;display:flex;flex-direction:column;gap:1.5cqw}
+.tx b{font-family:'Bungee',Impact,sans-serif;font-weight:400;font-size:4.75cqw;line-height:1.15;color:var(--sun);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.tx b.s{font-size:3.4cqw}
+.tx span{font-size:3.5cqw;font-weight:600;color:var(--cyan);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr{height:1.3cqw;border-radius:9px;background:#0f0630;overflow:hidden;margin-top:.5cqw}
 .pr i{display:block;height:100%;width:0;background:var(--pink)}
+.wins{transform-box:fill-box;transform-origin:center;transition:opacity .7s ease,transform .7s ease}
+.playing .wins{opacity:0;transform:scale(.6)}
+.playing .pi{opacity:1;transform:none}
+@keyframes cp{to{transform:scale(calc(1 + .04*var(--amp)))}}
 .swap .tx,.swap .cov img{animation:sw .6s ease-out}
 @keyframes sw{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 /* views */
@@ -94,6 +95,22 @@ kbd{background:#0f0630;border:2px solid var(--bg2);border-radius:6px;padding:1px
 #panel input[type=color]{display:block;margin-top:3px;width:100%;height:34px;border:0;background:none}
 #panel .r input[type=number]{margin:0;flex:1;min-width:0}
 #panel .cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.tk{position:sticky;top:8px;z-index:4;margin:12px 0;padding:14px 16px;border-radius:16px;border:3px solid var(--cyan);background:#0f0630;color:var(--ink);text-align:center;transition:background .3s,color .3s,border-color .3s}
+.tk .st{font-family:'Bungee',Impact,sans-serif;font-size:1.2rem}
+.tk .sg{font-size:.9rem;opacity:.9;min-height:1.3em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tk .tm{font-family:'Bungee',Impact,sans-serif;font-size:clamp(4rem,18vw,7.5rem);line-height:1.05;font-variant-numeric:tabular-nums}
+.tk .tb{height:14px;border-radius:99px;background:rgba(0,0,0,.35);overflow:hidden;margin:6px 0 10px}
+.tk .tb i{display:block;height:100%;width:0;background:currentColor;opacity:.85}
+.tk.ok{background:#137a45;border-color:#5de08a}
+.tk.warn{background:#ff9f1c;border-color:#ffd23f;color:#10063a}
+.tk.red{background:#d91e2b;border-color:#ff8a8a}
+.tk.drop{background:var(--pink);border-color:var(--sun);color:#10063a;animation:tkf .35s ease-in-out infinite alternate}
+@keyframes tkf{to{filter:brightness(1.35)}}
+.tk.done{border-color:var(--bg2);opacity:.9}
+.tk .r{justify-content:center}
+#panel .tk input[type=number]{width:7em;display:inline-block;text-align:center}
+.tkl{display:grid;grid-template-columns:1fr auto auto;gap:4px 10px;align-items:center;font-size:.9rem}
+.tkl button{padding:3px 9px!important}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{animation-duration:3s!important}}
 </style>
@@ -105,7 +122,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <div class="bpm" id="bpmbox"><div class="n" id="n">70</div><div class="l">BPM</div></div>
   </header>
   <div class="mid">
-    <svg class="house" id="house" viewBox="0 0 400 360" role="img" aria-label="Pulserend glazen huis">
+    <div class="hw" id="house"><svg class="house" viewBox="0 0 400 360" role="img" aria-label="Pulserend glazen huis">
       <circle class="glow g1" cx="200" cy="330" r="150"/>
       <circle class="glow g2" cx="200" cy="330" r="150"/>
       <g class="hb">
@@ -117,10 +134,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
         <rect class="w w4" x="80" y="240" width="70" height="70" rx="6"/>
         <rect class="w w5" x="250" y="240" width="70" height="70" rx="6"/>
         <rect class="w w6" x="165" y="250" width="70" height="80" rx="6"/></g>
-        <foreignObject id="pl" x="66" y="148" width="268" height="176"><div xmlns="http://www.w3.org/1999/xhtml" class="pi"><div class="cov"><img id="npi" alt="" hidden><span id="npn">♪</span></div><div class="tx"><b id="npt"></b><span id="npa"></span><div class="pr"><i id="npp"></i></div></div></div></foreignObject>
         <circle cx="200" cy="85" r="16" style="fill:var(--pink)"/>
       </g>
-    </svg>
+    </svg><div class="pl" id="pl"><div class="pi"><div class="cov"><img id="npi" alt="" hidden><span id="npn">♪</span></div><div class="tx"><b id="npt"></b><span id="npa"></span><div class="pr"><i id="npp"></i></div></div></div></div></div>
   </div>
   <div class="bars" id="bars" aria-hidden="true"></div>
   <div class="goal"><div class="bar"><i id="bar"></i></div><p id="gt"></p></div>
@@ -131,6 +147,15 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 <section id="panel" aria-label="Bediening">
   <h2>Bediening</h2>
   <p class="ro" id="ro"></p>
+  <div class="tk none" id="talk" role="timer" aria-live="off">
+    <div class="st" id="tk-state">Geen muziek bezig</div>
+    <div class="sg" id="tk-song"></div>
+    <div class="tm" id="tk-time">--:--</div>
+    <div class="tb"><i id="tk-bar"></i></div>
+    <div class="r"><button id="tk-drop">Bas komt NU (D)</button><button id="tk-m5" class="alt">−5 s</button><button id="tk-p5" class="alt">+5 s</button><button id="tk-man" class="alt">Handmatige timer</button></div>
+    <label>Praattijd van dit nummer (seconden tot de bas): <input type="number" id="tk-sec" min="0" step="1"></label>
+    <p id="vst" style="font-size:.85rem;margin:2px 0 0"></p>
+  </div>
   <p><a class="btn" id="open" target="_blank" rel="noopener">Open het scherm (voor het digibord)</a></p>
   <p>Open het scherm in een tweede tabblad of venster van dezelfde browser, en sleep het naar het digibord. Sneltoetsen werken als dit tabblad actief is.</p>
   <div class="keys">
@@ -140,6 +165,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <span><kbd>B</kbd></span><span>We bellen</span>
     <span><kbd>M</kbd></span><span>Beat aan of uit</span>
     <span><kbd>P</kbd> <kbd>N</kbd> <kbd>V</kbd></span><span>Spotify: pauze of play, volgende, vorige (Premium)</span>
+    <span><kbd>D</kbd></span><span>Bas komt nu: legt de praattijd van dit nummer vast</span>
     <span><kbd>F</kbd></span><span>Volledig scherm (op het scherm-tabblad)</span>
   </div>
   <h3>Donatie erbij</h3>
@@ -157,6 +183,15 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   <p id="spst">Spotify: nog niet gekoppeld.</p>
   <label><input type="checkbox" data-k="np"> Toon het nummer in het huis</label>
   <label>Handmatig (overschrijft Spotify)<input type="text" data-k="manual" placeholder="bijv. Daft Punk, One More Time"></label>
+  <h3>Praat-timer</h3>
+  <label><input type="checkbox" data-k="volauto"> Muziek automatisch zacht tijdens het praten en hard bij de bas (Spotify Premium)</label>
+  <label>Oranje vanaf (seconden voor de bas)<input type="number" data-k="warn" min="1"></label>
+  <label>Rood vanaf (seconden voor de bas)<input type="number" data-k="red" min="1"></label>
+  <label>Zacht volume (%)<input type="number" data-k="soft" min="0" max="100"></label>
+  <label>Hard volume (%)<input type="number" data-k="loud" min="0" max="100"></label>
+  <label>Praattijd voor nummers zonder tijd (seconden, 0 = geen timer)<input type="number" data-k="dflt" min="0"></label>
+  <h3>Opgeslagen praattijden</h3>
+  <div class="tkl" id="tk-list"></div>
   <h3>BPM</h3>
   <label>Start-bpm<input type="number" data-k="start" min="40" max="200"></label>
   <label>Maximum-bpm<input type="number" data-k="max" min="40" max="220"></label>
@@ -173,7 +208,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
-  var S={title:'House FM',sub:'Live vanuit het glazen huis, voor KiKa',np:true,manual:'',start:70,max:170,per:.4,goal:250,total:0,name:'',ring:true,pink:'#ff4fa3',sun:'#ffd23f',cyan:'#3de0e0'};
+  var S={title:'House FM',sub:'Live vanuit het glazen huis, voor KiKa',np:true,manual:'',start:70,max:170,per:.4,goal:250,total:0,name:'',ring:true,warn:15,red:5,soft:30,loud:100,volauto:true,dflt:0,pink:'#ff4fa3',sun:'#ffd23f',cyan:'#3de0e0'};
   try{Object.assign(S,JSON.parse(localStorage.getItem('housefm')||'{}'));}catch(e){}
   function save(){try{localStorage.setItem('housefm',JSON.stringify(S));}catch(e){}}
   function fmt(x){return Number(x).toLocaleString('nl-NL',{maximumFractionDigits:2});}
@@ -275,7 +310,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 
   // Spotify via je eigen developer-app (PKCE, geen server nodig)
   var SCOPES='user-read-currently-playing user-read-playback-state user-modify-playback-state';
-  var redirectUri=location.origin+location.pathname,spText='',spTitle='',spArtist='',spDur=0,spProg=0,spT0=0,lastKey='',cover='',spBusy=false,spWait=0;
+  var redirectUri=location.origin+location.pathname,spText='',spTitle='',spArtist='',spDur=0,spProg=0,spT0=0,lastKey='',cover='',spBusy=false,spWait=0,spId='',spName='',spPlaying=false;
   function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
   function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
   window.renderNp=renderNp;
@@ -309,17 +344,17 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   async function poll(){
     if(spBusy||Date.now()<spWait)return;spBusy=true;
     try{
-      if(!lsGet('sp_tok')){spTitle=spArtist=spText='';cover='';spDur=0;renderNp();spStatus('niet gekoppeld, log in op de controller');return;}
+      if(!lsGet('sp_tok')){spId=spName='';spPlaying=false;spTitle=spArtist=spText='';cover='';spDur=0;renderNp();spStatus('niet gekoppeld, log in op de controller');return;}
       var r=await api('GET','/me/player/currently-playing?additional_types=episode');
       if(!r){spStatus('opnieuw inloggen op de controller');return;}
       if(r.status===429){spWait=Date.now()+((+r.headers.get('Retry-After')||10)*1000);return;}
-      if(r.status===204){spTitle=spArtist=spText='';cover='';spDur=0;renderNp();spStatus('verbonden, er speelt niets');return;}
+      if(r.status===204){spId=spName='';spPlaying=false;spTitle=spArtist=spText='';cover='';spDur=0;renderNp();spStatus('verbonden, er speelt niets');return;}
       if(r.status===403){spStatus('geen toegang: staat je account bij User Management, en heeft de app-eigenaar Premium?');return;}
       if(!r.ok){spStatus('fout '+r.status);return;}
       var j=await r.json(),it=j.item;
-      if(!it||j.is_playing===false){spTitle=spArtist=spText='';cover='';spDur=0;renderNp();spStatus(it?'gepauzeerd':'verbonden, er speelt niets');return;}
+      if(!it||j.is_playing===false){if(it){spId=it.id||it.name;spName=it.name;spProg=j.progress_ms||0;spT0=Date.now();}else{spId=spName='';}spPlaying=false;spTitle=spArtist=spText='';cover='';spDur=0;renderNp();spStatus(it?'gepauzeerd':'verbonden, er speelt niets');return;}
       var a=(it.artists||[]).map(function(x){return x.name;}).join(', ')||(it.show&&it.show.name)||'';
-      spArtist=a;spTitle=it.name;spText=a?a+' - '+it.name:it.name;spDur=it.duration_ms||0;spProg=j.progress_ms||0;spT0=Date.now();
+      spArtist=a;spTitle=it.name;spText=a?a+' - '+it.name:it.name;spDur=it.duration_ms||0;spProg=j.progress_ms||0;spT0=Date.now();spId=it.id||it.name;spName=spText;spPlaying=true;
       var im=(it.album&&it.album.images)||it.images||[];cover=im.length?im[0].url:'';
       renderNp();spStatus('speelt nu: '+spText);
     }catch(e){spStatus('geen verbinding met Spotify');}
@@ -351,17 +386,96 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     var r=await api(m[0],m[1]);
     spStatus(!r?'niet ingelogd':r.ok?'opdracht verstuurd':r.status===403?'bediening vraagt Spotify Premium':r.status===404?'geen actief apparaat: start Spotify ergens':'fout '+r.status);
   }
-  if(view==='disp'){setInterval(poll,5000);poll();}
-  else{
+  setInterval(poll,view==='disp'?5000:3000);poll();
+  if(view!=='disp'){
     $('cid').value=lsGet('sp_client')||'';$('ruri').value=redirectUri;
     $('sp-login').onclick=login;$('sp-out').onclick=function(){try{localStorage.removeItem('sp_tok');}catch(e){}spStatus('uitgelogd');};
     $('sp-prev').onclick=function(){pb('prev');};$('sp-play').onclick=function(){pb('toggle');};$('sp-next').onclick=function(){pb('next');};
     addEventListener('keydown',function(e){
       if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
-      var k=e.key.toLowerCase();if(k==='p')pb('toggle');else if(k==='n')pb('next');else if(k==='v')pb('prev');
+      var k=e.key.toLowerCase();if(k==='p')pb('toggle');else if(k==='n')pb('next');else if(k==='v')pb('prev');else if(k==='d')dropNow();
     });
     finishLogin();
   }
+  
+  // praat-timer: telt af tot de bas begint, volgt de positie in het nummer
+  var times={},man=null,lastVol=-1,lastVolT=0,lastState='';
+  try{times=JSON.parse(lsGet('housefm_times')||'{}')||{};}catch(e){times={};}
+  function saveTimes(){lsSet('housefm_times',JSON.stringify(times));}
+  function mmss(sec){sec=Math.max(0,Math.ceil(sec));return Math.floor(sec/60)+':'+('0'+sec%60).slice(-2);}
+  // voorinstellingen op naam (een eigen tijd via D of het veld wint altijd)
+  var PRE=[
+    {all:['mk','17'],s:11.5},
+    {all:['free'],not:['mind','your'],s:16},
+    {all:['levels'],s:22},
+    {all:['waiting for love'],s:6},
+    {all:['calvin','summer'],s:49},
+    {all:['free','mind'],s:43},
+    {all:['nanana'],s:35},
+    {all:['children'],s:26},
+    {all:['out of my head'],s:13},
+    {all:['hardcore vibes'],s:29}
+  ];
+  function preset(){
+    var n=(spName||'').toLowerCase().replace(/[’'`]/g,'');
+    for(var i=0;i<PRE.length;i++){var q=PRE[i];
+      if(q.all.every(function(k){return n.indexOf(k)>-1;})&&!(q.not||[]).some(function(k){return n.indexOf(k)>-1;}))return q.s;}
+    return null;
+  }
+  function talkSec(){if(!spId)return 0;var t=times[spId];if(t)return t.s;var p=preset();return p!==null?p:(S.dflt||0);}
+  function posMs(){return spPlaying?spProg+Date.now()-spT0:spProg;}
+  function setTalk(sec){if(!spId)return;times[spId]={s:Math.max(0,Math.round(sec)),n:spName};saveTimes();renderList();tick();}
+  function dropNow(){if(!spId){return;}setTalk(posMs()/1000);}
+  function renderList(){
+    var box=$('tk-list');box.textContent='';
+    Object.keys(times).forEach(function(id){
+      var t=times[id],a=document.createElement('span'),b=document.createElement('b'),x=document.createElement('button');
+      a.textContent=t.n||id;b.textContent=mmss(t.s);x.textContent='✕';x.setAttribute('aria-label','Verwijder tijd van '+(t.n||id));
+      x.onclick=function(){delete times[id];saveTimes();renderList();};
+      box.appendChild(a);box.appendChild(b);box.appendChild(x);
+    });
+    if(!box.children.length)box.textContent='Nog geen tijden opgeslagen.';
+  }
+  function vol(p){
+    var now=Date.now();if(p===lastVol||now-lastVolT<350)return;lastVol=p;lastVolT=now;
+    api('PUT','/me/player/volume?volume_percent='+p).then(function(r){
+      $('vst').textContent=!r?'Volume: niet ingelogd':(r.ok?'Volume: '+p+'%':r.status===403?'Volume regelen kan niet (Premium nodig, of dit apparaat staat het niet toe)':r.status===404?'Volume: geen actief apparaat':'Volume fout '+r.status);
+    }).catch(function(){});
+  }
+  function tick(){
+    var box=$('talk'),ts=talkSec(),rem=null,total=0,cls='none',label='',now=Date.now();
+    var sg=man?'Handmatige timer':(spName||'');
+    if(man){rem=man.end-now;total=man.total*1000;if(rem<-4000){man=null;rem=null;sg=spName||'';}}
+    if(rem===null&&spId&&ts>0){rem=ts*1000-posMs();total=ts*1000;}
+    var tm='--:--',frac=0;
+    if(rem===null){label=spId?'Geen praattijd voor dit nummer':'Geen muziek bezig';}
+    else{
+      var warn=(S.warn||15)*1000,red=(S.red||5)*1000;
+      if(rem>warn){cls='ok';label='Je kunt praten';}
+      else if(rem>red){cls='warn';label='Rond langzaam af';}
+      else if(rem>0){cls='red';label='Stop met praten!';}
+      else if(rem>-4000){cls='drop';label='DROP!';}
+      else{cls='done';label='Bas is er';}
+      tm=rem>0?mmss(rem/1000):(cls==='drop'?'NU!':'0:00');
+      frac=total>0?Math.min(1,Math.max(0,1-rem/total)):1;
+      if(!man&&!spPlaying&&cls!=='none')label+=' (gepauzeerd)';
+    }
+    var nc='tk '+cls;if(box.className!==nc)box.className=nc;
+    $('tk-state').textContent=label;$('tk-song').textContent=sg;$('tk-time').textContent=tm;$('tk-bar').style.width=(frac*100)+'%';
+    var inp=$('tk-sec');if(document.activeElement!==inp)inp.value=spId?ts:'';
+    $('tk-man').textContent=man?'Stop handmatige timer':'Handmatige timer';
+    // volume: zacht tot vlak voor de bas, dan in 2 seconden omhoog
+    if(S.volauto&&spPlaying&&spId&&ts>0&&!man){
+      var soft=Math.min(100,Math.max(0,S.soft)),loud=Math.min(100,Math.max(0,S.loud)),f=Math.min(1,Math.max(0,1-(ts*1000-posMs())/2000));
+      vol(Math.round((soft+(loud-soft)*f)/5)*5);
+    }else if(lastVol!==-1&&lastVol!==Math.round(S.loud)&&spPlaying&&(!S.volauto||ts===0)){vol(Math.round(S.loud));}
+  }
+  $('tk-sec').addEventListener('input',function(){var v=parseFloat(this.value);if(spId&&v>=0){times[spId]={s:Math.round(v),n:spName};saveTimes();renderList();}});
+  $('tk-drop').onclick=dropNow;
+  $('tk-m5').onclick=function(){setTalk(Math.max(0,talkSec()-5));};
+  $('tk-p5').onclick=function(){setTalk(talkSec()+5);};
+  $('tk-man').onclick=function(){if(man){man=null;}else{var s=talkSec()||30;man={end:Date.now()+s*1000,total:s};}tick();};
+  renderList();setInterval(tick,250);tick();
   apply();sync();renderNp();
 })();
 </script>
