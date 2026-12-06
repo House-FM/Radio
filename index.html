@@ -117,7 +117,22 @@ body.disco .stage{animation:dh 1.2s linear infinite}
 #ns h2{font-size:clamp(1.6rem,4.6vw,3.6rem);margin:.2em 0;font-weight:700;color:#fff}
 #ns p{font-size:clamp(1.1rem,2.6vw,2.1rem);line-height:1.5;margin:1.2vmin 0 3vmin}
 .nsf{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:clamp(.8rem,1.5vw,1.2rem);color:#9fb3cc;border-top:1px solid #34527a;padding-top:12px}
-body.ctl #fx,body.ctl #ban,body.ctl #qrbox,body.ctl #ns{display:none!important}
+#ns.fire{background:#5c0a0e;animation:nsf 1.6s ease-in-out infinite}
+@keyframes nsf{50%{background:#7d1218}}
+#ns.fire .nsin{background:#7a1016;border-color:#ffd23f}
+#ns.fire .nsb,#ns.fire .nsf{color:#ffd23f}
+#ns.fire .nsf{border-top-color:#b3454b}
+#ns.fire svg path{stroke:#ffd23f}#ns.fire svg rect,#ns.fire svg circle{fill:#ffd23f}
+.cd{position:fixed;top:1.5vh;left:50%;transform:translateX(-50%);text-align:center;z-index:5;display:none;text-shadow:3px 3px 0 var(--pink)}
+.cd #cd-l{font-size:clamp(.7rem,1.4vw,1.2rem);letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);font-weight:700}
+.cd #cd-t{font-family:'Bungee',Impact,sans-serif;font-size:clamp(1.6rem,4.2vw,4rem);color:var(--sun);font-variant-numeric:tabular-nums}
+.cd.urgent #cd-t{color:#ff4d4d;animation:cdp 1s ease-in-out infinite}
+@keyframes cdp{50%{transform:scale(1.08)}}
+.cd.done #cd-t{color:var(--cyan)}
+@media(max-width:900px){.cd{top:11vh}}
+#ann{position:fixed;left:50%;bottom:22vh;transform:translate(-50%,30px);opacity:0;max-width:86vw;background:var(--sun);color:#10063a;padding:14px 28px;border-radius:18px;font-weight:800;font-size:clamp(1.2rem,3.4vw,3rem);text-align:center;box-shadow:6px 6px 0 var(--pink);z-index:7;pointer-events:none;transition:all .45s}
+#ann.show{opacity:1;transform:translate(-50%,0)}
+body.ctl #fx,body.ctl #ban,body.ctl #qrbox,body.ctl #ns,body.ctl #cd,body.ctl #ann{display:none!important}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{animation-duration:3s!important}}
 </style>
@@ -151,6 +166,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 <div id="hint">Klik 1x op dit scherm voor geluid. F = volledig scherm.</div>
 <div id="callbox" role="status" aria-live="polite"><div class="cw"><span></span><span></span><span></span><div class="ph">📞</div></div><div class="ct" id="ct"></div></div>
 
+<div class="cd" id="cd"><div id="cd-l"></div><div id="cd-t"></div></div>
+<div id="ann" role="status" aria-live="polite"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="ban" role="status" aria-live="polite"><b id="ban-t"></b><span id="ban-s"></span></div>
 <div id="qrbox"><img id="qr-img" alt="QR-code om te doneren"><div id="qr-cap"></div></div>
@@ -205,7 +222,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
-  var S={title:'House FM',sub:'Live vanuit het glazen huis, voor KiKa',np:true,manual:'',start:70,max:170,per:.4,goal:250,total:0,name:'',ring:true,qr:'',qrOn:false,qrT:'Doneer direct',ms:'25,50,100,150',msd:[],nsOn:false,nsR:'tech',nsC:'',nsH:'',nsM:'',nsAt:0,pink:'#ff4fa3',sun:'#ffd23f',cyan:'#3de0e0'};
+  var S={title:'House FM',sub:'Live vanuit het glazen huis, voor KiKa',np:true,manual:'',start:70,max:170,per:.4,goal:250,total:0,name:'',ring:true,qr:'',qrOn:false,qrT:'Doneer direct',ms:'25,50,100,150',msd:[],nsOn:false,nsR:'tech',nsC:'',nsH:'',nsM:'',nsAt:0,annOn:false,annT:'',annD:30,cdOn:false,cdFrom:0,endTs:0,pink:'#ff4fa3',sun:'#ffd23f',cyan:'#3de0e0'};
   try{Object.assign(S,JSON.parse(localStorage.getItem('housefm')||'{}'));}catch(e){}
   function save(){try{localStorage.setItem('housefm',JSON.stringify(S));}catch(e){}}
   function fmt(x){return Number(x).toLocaleString('nl-NL',{maximumFractionDigits:2});}
@@ -233,8 +250,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     if(window.renderNp)renderNp();$('bar').style.width=Math.min(100,S.goal>0?S.total/S.goal*100:0)+'%';
     var g='€'+fmt(S.total)+' van €'+fmt(S.goal)+' opgehaald';$('gt').textContent=g;$('ro').textContent=b+' BPM · '+g;
     var nsOn=!!S.nsOn;$('ns').classList.toggle('on',nsOn);
-    if(nsOn){$('ns-h').textContent=S.nsH||'Mededeling';$('ns-m').textContent=S.nsM||'';var dd=new Date(S.nsAt||Date.now());$('ns-since').textContent='Sinds '+dd.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});$('ns-ref').textContent=(S.title||'House FM')+' · '+dd.toLocaleDateString('nl-NL');if(view==='disp'&&beatOn){beatOn=false;playBeat(false);}}
+    if(nsOn){$('ns-h').textContent=S.nsH||'Mededeling';$('ns-m').textContent=S.nsM||'';var dd=new Date(S.nsAt||Date.now());$('ns-since').textContent='Sinds '+dd.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});$('ns-ref').textContent=S.nsF||((S.title||'House FM')+' · '+dd.toLocaleDateString('nl-NL'));$('ns').classList.toggle('fire',S.nsK==='fire');if(view==='disp'&&beatOn){beatOn=false;playBeat(false);}}
     var nb=$('ns-bar');if(nb)nb.classList.toggle('on',nsOn);
+    var an=$('ann'),ao=!!S.annOn&&(S.annT||'').trim();if(ao)an.textContent=S.annT;an.classList.toggle('show',!!ao);
     var qb=$('qrbox'),qok=S.qrOn&&/^(https:\/\/|data:image\/)/.test(S.qr||'');qb.style.display=qok?'block':'none';
     if(qok){var qi=$('qr-img');if(qi.getAttribute('src')!==S.qr)qi.src=S.qr;$('qr-cap').textContent=S.qrT||'';}
   }
@@ -285,6 +303,20 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     l.forEach(function(m,i){if(oldT<m&&newT>=m&&S.msd.indexOf(m)<0)hit=i;});
     if(hit>-1){var m=l[hit],fin=(m===S.goal)||hit===l.length-1;S.msd.push(m);push();fireMs(fin?4:Math.min(3,hit),m,fin);}
   }
+
+  // aankondiging en aftelklok op het scherm
+  var cdLast=-1,cdFired=false;
+  function hms(sec){sec=Math.max(0,Math.ceil(sec));var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return (h?h+':'+('0'+m).slice(-2):m)+':'+('0'+s).slice(-2);}
+  function cdTick(){
+    var el=$('cd');if(!S.cdOn||!S.endTs){el.style.display='none';return;}
+    if(S.endTs!==cdLast){cdLast=S.endTs;cdFired=false;}
+    var rem=S.endTs-Date.now();
+    if(S.cdFrom>0&&rem/60000>S.cdFrom){el.style.display='none';return;}
+    if(rem>0){$('cd-l').textContent='Einde van de show over';$('cd-t').textContent=hms(rem/1000);el.className='cd'+(rem<60000?' urgent':'');el.style.display='block';}
+    else if(rem>-90000){$('cd-l').textContent='';$('cd-t').textContent='Bedankt voor het kijken!';el.className='cd done';el.style.display='block';if(!cdFired){cdFired=true;confetti(250);}}
+    else el.style.display='none';
+  }
+  if(view==='disp')setInterval(cdTick,500);
 
   // audio
   function ac(){ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();return ctx;}

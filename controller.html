@@ -172,7 +172,22 @@ body.disco .stage{animation:dh 1.2s linear infinite}
 #ns h2{font-size:clamp(1.6rem,4.6vw,3.6rem);margin:.2em 0;font-weight:700;color:#fff}
 #ns p{font-size:clamp(1.1rem,2.6vw,2.1rem);line-height:1.5;margin:1.2vmin 0 3vmin}
 .nsf{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:clamp(.8rem,1.5vw,1.2rem);color:#9fb3cc;border-top:1px solid #34527a;padding-top:12px}
-body.ctl #fx,body.ctl #ban,body.ctl #qrbox,body.ctl #ns{display:none!important}
+#ns.fire{background:#5c0a0e;animation:nsf 1.6s ease-in-out infinite}
+@keyframes nsf{50%{background:#7d1218}}
+#ns.fire .nsin{background:#7a1016;border-color:#ffd23f}
+#ns.fire .nsb,#ns.fire .nsf{color:#ffd23f}
+#ns.fire .nsf{border-top-color:#b3454b}
+#ns.fire svg path{stroke:#ffd23f}#ns.fire svg rect,#ns.fire svg circle{fill:#ffd23f}
+.cd{position:fixed;top:1.5vh;left:50%;transform:translateX(-50%);text-align:center;z-index:5;display:none;text-shadow:3px 3px 0 var(--pink)}
+.cd #cd-l{font-size:clamp(.7rem,1.4vw,1.2rem);letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);font-weight:700}
+.cd #cd-t{font-family:'Bungee',Impact,sans-serif;font-size:clamp(1.6rem,4.2vw,4rem);color:var(--sun);font-variant-numeric:tabular-nums}
+.cd.urgent #cd-t{color:#ff4d4d;animation:cdp 1s ease-in-out infinite}
+@keyframes cdp{50%{transform:scale(1.08)}}
+.cd.done #cd-t{color:var(--cyan)}
+@media(max-width:900px){.cd{top:11vh}}
+#ann{position:fixed;left:50%;bottom:22vh;transform:translate(-50%,30px);opacity:0;max-width:86vw;background:var(--sun);color:#10063a;padding:14px 28px;border-radius:18px;font-weight:800;font-size:clamp(1.2rem,3.4vw,3rem);text-align:center;box-shadow:6px 6px 0 var(--pink);z-index:7;pointer-events:none;transition:all .45s}
+#ann.show{opacity:1;transform:translate(-50%,0)}
+body.ctl #fx,body.ctl #ban,body.ctl #qrbox,body.ctl #ns,body.ctl #cd,body.ctl #ann{display:none!important}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{animation-duration:3s!important}}
 </style>
@@ -206,6 +221,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 <div id="hint">Klik 1x op dit scherm voor geluid. F = volledig scherm.</div>
 <div id="callbox" role="status" aria-live="polite"><div class="cw"><span></span><span></span><span></span><div class="ph">📞</div></div><div class="ct" id="ct"></div></div>
 
+<div class="cd" id="cd"><div id="cd-l"></div><div id="cd-t"></div></div>
+<div id="ann" role="status" aria-live="polite"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="ban" role="status" aria-live="polite"><b id="ban-t"></b><span id="ban-s"></span></div>
 <div id="qrbox"><img id="qr-img" alt="QR-code om te doneren"><div id="qr-cap"></div></div>
@@ -275,10 +292,13 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
       <button class="qb alt" id="tk-tap"><i>👆</i><b>Tik de maat</b><kbd>T</kbd></button>
       <button class="qb alt" id="tk-man"><i>⏱</i><b id="tk-man-l">Handmatige timer</b></button>
     </div>
+    <div class="qh">Scherm</div>
+    <div class="qa"><button class="qb" id="annb"><i>📣</i><b id="annb-l">Aankondiging tonen</b><kbd>A</kbd></button></div>
     <div class="qh">Praten en veiligheid</div>
     <div class="qa">
       <button class="qb" id="duck"><i>🎙</i><b>Praatknop (vasthouden)</b><kbd>Spatie</kbd></button>
       <button class="qb" id="nsb" style="background:#d91e2b;color:#fff"><i>🛑</i><b>Noodstop</b><kbd>Esc</kbd></button>
+      <button class="qb" id="nsf" style="background:#8f1219;color:#fff"><i>🔥</i><b>Brand / ontruiming</b></button>
     </div>
     <p style="font-size:.8rem;opacity:.8;margin-top:10px">Op het scherm-tabblad: <kbd>F</kbd> = volledig scherm.</p>
     </div>
@@ -315,7 +335,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <h3>Opgeslagen praattijden</h3>
     <div class="tkl" id="tk-list"></div>
     <h3>Noodstop (officiële mededeling)</h3>
-    <label>Reden<select data-k="nsR"><option value="tech">Technische onderbreking</option><option value="safe">Belangrijke mededeling / veiligheid</option><option value="pause">Korte pauze</option></select></label>
+    <label>Reden<select data-k="nsR"><option value="tech">Technische onderbreking</option><option value="fire">Brand / ontruiming</option><option value="safe">Belangrijke mededeling / veiligheid</option><option value="pause">Korte pauze</option></select></label>
     <label>Eigen tekst (leeg = standaardtekst bij de reden)<input type="text" data-k="nsC"></label>
     <h3>Mijlpalen en verrassingen</h3>
     <label>Mijlpalen in euro (met komma's; het doel telt altijd mee)<input type="text" data-k="ms"></label>
@@ -329,6 +349,16 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <h3>Back-up</h3>
     <div class="r"><button id="bk-out" class="alt">Exporteren</button><button id="bk-in" class="alt">Importeren</button><input type="file" id="bk-file" accept="application/json" hidden></div>
     <p style="font-size:.8rem;opacity:.8;margin:2px 0">Bewaart je praattijden, notities, BPM en instellingen in een bestand.</p>
+    <h3>Aankondiging op het scherm</h3>
+    <label>Tekst<input type="text" data-k="annT" list="annl" placeholder="bijv. De loterij begint over 5 minuten"></label>
+    <datalist id="annl"><option value="De loterij begint over 5 minuten"><option value="Scan de QR-code om te doneren"><option value="Dank aan al onze gevers!"><option value="Zo meteen: een speciale gast!"><option value="Blijf kijken, de uitzending gaat zo verder"></datalist>
+    <label>Automatisch verbergen na (seconden, 0 = blijft staan)<input type="number" data-k="annD" min="0"></label>
+    <h3>Aftelklok einde van de show</h3>
+    <label><input type="checkbox" data-k="cdOn"> Aftelklok tonen op het scherm</label>
+    <label>Eindtijd van de show<input type="time" id="cd-time"></label>
+    <div class="r"><input type="number" id="cd-min" min="1" placeholder="Minuten vanaf nu" aria-label="Minuten vanaf nu"><button id="cd-go" class="alt">Start aftelling</button><button id="cd-clr" class="alt">Wis</button></div>
+    <label>Toon de klok pas in de laatste (minuten, 0 = altijd)<input type="number" data-k="cdFrom" min="0"></label>
+    <p id="cd-st" style="font-size:.85rem;margin:2px 0"></p>
     <h3>BPM</h3>
     <label>Start-bpm<input type="number" data-k="start" min="40" max="200"></label>
     <label>Maximum-bpm<input type="number" data-k="max" min="40" max="220"></label>
@@ -369,6 +399,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
           <button class="qb alt" id="c-play"><i>⏯</i><b>Pauze / play</b></button>
           <button class="qb alt" id="c-next"><i>⏭</i><b>Volgende</b></button>
           <button class="qb" id="c-ns" style="background:#d91e2b;color:#fff"><i>🛑</i><b>Noodstop</b></button>
+          <button class="qb" id="c-nf" style="background:#8f1219;color:#fff"><i>🔥</i><b>Brand</b></button>
         </div></div>
       </div>
       <div class="colR" id="c-list" data-blk>
@@ -384,7 +415,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
-  var S={title:'House FM',sub:'Live vanuit het glazen huis, voor KiKa',np:true,manual:'',start:70,max:170,per:.4,goal:250,total:0,name:'',ring:true,qr:'',qrOn:false,qrT:'Doneer direct',ms:'25,50,100,150',msd:[],nsOn:false,nsR:'tech',nsC:'',nsH:'',nsM:'',nsAt:0,warn:15,red:5,soft:35,ramp:8,one:true,coplay:true,coedit:true,loud:100,volauto:true,dflt:0,pink:'#ff4fa3',sun:'#ffd23f',cyan:'#3de0e0'};
+  var S={title:'House FM',sub:'Live vanuit het glazen huis, voor KiKa',np:true,manual:'',start:70,max:170,per:.4,goal:250,total:0,name:'',ring:true,qr:'',qrOn:false,qrT:'Doneer direct',ms:'25,50,100,150',msd:[],nsOn:false,nsR:'tech',nsC:'',nsH:'',nsM:'',nsAt:0,annOn:false,annT:'',annD:30,cdOn:false,cdFrom:0,endTs:0,warn:15,red:5,soft:35,ramp:8,one:true,coplay:true,coedit:true,loud:100,volauto:true,dflt:0,pink:'#ff4fa3',sun:'#ffd23f',cyan:'#3de0e0'};
   try{Object.assign(S,JSON.parse(localStorage.getItem('housefm')||'{}'));}catch(e){}
   if(S.v2!==3){S.soft=35;S.ramp=S.ramp||8;S.v2=3;}
   function save(){try{localStorage.setItem('housefm',JSON.stringify(S));}catch(e){}}
@@ -413,8 +444,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     if(window.renderNp)renderNp();$('bar').style.width=Math.min(100,S.goal>0?S.total/S.goal*100:0)+'%';
     var g='€'+fmt(S.total)+' van €'+fmt(S.goal)+' opgehaald';$('gt').textContent=g;$('ro').textContent=b+' BPM · '+g;
     var nsOn=!!S.nsOn;$('ns').classList.toggle('on',nsOn);
-    if(nsOn){$('ns-h').textContent=S.nsH||'Mededeling';$('ns-m').textContent=S.nsM||'';var dd=new Date(S.nsAt||Date.now());$('ns-since').textContent='Sinds '+dd.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});$('ns-ref').textContent=(S.title||'House FM')+' · '+dd.toLocaleDateString('nl-NL');if(view==='disp'&&beatOn){beatOn=false;playBeat(false);}}
+    if(nsOn){$('ns-h').textContent=S.nsH||'Mededeling';$('ns-m').textContent=S.nsM||'';var dd=new Date(S.nsAt||Date.now());$('ns-since').textContent='Sinds '+dd.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});$('ns-ref').textContent=S.nsF||((S.title||'House FM')+' · '+dd.toLocaleDateString('nl-NL'));$('ns').classList.toggle('fire',S.nsK==='fire');if(view==='disp'&&beatOn){beatOn=false;playBeat(false);}}
     var nb=$('ns-bar');if(nb)nb.classList.toggle('on',nsOn);
+    var an=$('ann'),ao=!!S.annOn&&(S.annT||'').trim();if(ao)an.textContent=S.annT;an.classList.toggle('show',!!ao);
     var qb=$('qrbox'),qok=S.qrOn&&/^(https:\/\/|data:image\/)/.test(S.qr||'');qb.style.display=qok?'block':'none';
     if(qok){var qi=$('qr-img');if(qi.getAttribute('src')!==S.qr)qi.src=S.qr;$('qr-cap').textContent=S.qrT||'';}
   }
@@ -465,6 +497,20 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     l.forEach(function(m,i){if(oldT<m&&newT>=m&&S.msd.indexOf(m)<0)hit=i;});
     if(hit>-1){var m=l[hit],fin=(m===S.goal)||hit===l.length-1;S.msd.push(m);push();fireMs(fin?4:Math.min(3,hit),m,fin);}
   }
+
+  // aankondiging en aftelklok op het scherm
+  var cdLast=-1,cdFired=false;
+  function hms(sec){sec=Math.max(0,Math.ceil(sec));var h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return (h?h+':'+('0'+m).slice(-2):m)+':'+('0'+s).slice(-2);}
+  function cdTick(){
+    var el=$('cd');if(!S.cdOn||!S.endTs){el.style.display='none';return;}
+    if(S.endTs!==cdLast){cdLast=S.endTs;cdFired=false;}
+    var rem=S.endTs-Date.now();
+    if(S.cdFrom>0&&rem/60000>S.cdFrom){el.style.display='none';return;}
+    if(rem>0){$('cd-l').textContent='Einde van de show over';$('cd-t').textContent=hms(rem/1000);el.className='cd'+(rem<60000?' urgent':'');el.style.display='block';}
+    else if(rem>-90000){$('cd-l').textContent='';$('cd-t').textContent='Bedankt voor het kijken!';el.className='cd done';el.style.display='block';if(!cdFired){cdFired=true;confetti(250);}}
+    else el.style.display='none';
+  }
+  if(view==='disp')setInterval(cdTick,500);
 
   // audio
   function ac(){ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();return ctx;}
@@ -882,7 +928,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     if(m.t==='play'&&play){var t=plTracks.filter(function(x){return x.id===m.id;})[0];if(t)playTrack(t);}
     else if((m.t==='toggle'||m.t==='next'||m.t==='prev')&&play)pb(m.t);
     else if(m.t==='pl'&&play){$('pl-sel').value=m.id;loadTracks();}
-    else if(m.t==='ns'&&play)nsStart();
+    else if(m.t==='ns'&&play)nsStart(m.k==='fire'?'fire':undefined);
     else if(m.t==='nsoff'&&play)nsStop();
     else if(m.t==='edit'&&edit&&m.id){var o=times[m.id]||{s:0};if(m.s>=0)o.s=Math.round(m.s*10)/10;if(m.b>=40&&m.b<=220)o.b=m.b;if(m.n)o.n=m.n;if(typeof m.note==='string')o.note=m.note.slice(0,200);times[m.id]=o;saveTimes();renderList();}
   }
@@ -949,6 +995,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   $('c-sel').onchange=function(){cmd({t:'pl',id:this.value});};$('c-q').addEventListener('input',coRows);
   $('c-prev').onclick=function(){cmd({t:'prev'});};$('c-play').onclick=function(){cmd({t:'toggle'});};$('c-next').onclick=function(){cmd({t:'next'});};
   $('c-ns').onclick=function(){cmd({t:(CS&&CS.ns)?'nsoff':'ns'});};
+  $('c-nf').onclick=function(){cmd({t:'ns',k:'fire'});};
   if(CO){setInterval(coTick,250);coTick();}
 
   // indeling aanpassen (per apparaat onthouden)
@@ -980,14 +1027,16 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     if(CO)return;var tg=(e.target.tagName||'').toLowerCase();if(tg==='input'||tg==='textarea'||tg==='select')return;
     if(e.code==='Space'){e.preventDefault();if(!e.repeat)dk(true);}
     else if(e.key==='Escape')nsStart();
+    else if(e.key==='a'||e.key==='A')annToggle();
   });
   document.addEventListener('keyup',function(e){if(e.code==='Space')dk(false);});
   var NST={tech:['Tijdelijke onderbreking van de uitzending','Door een technische storing is de uitzending van House FM tijdelijk onderbroken. Onze technici werken aan een spoedige oplossing. Wij verzoeken u vriendelijk geduld te betrachten en ter plaatse te blijven. U wordt op de hoogte gesteld zodra de uitzending wordt hervat.'],
     safe:['Belangrijke mededeling van de organisatie','De muziek is om redenen van algemeen belang tijdelijk stilgezet. Wij verzoeken u de aanwijzingen van de organisatie en van de aanwezige begeleiders op te volgen. Zodra de situatie dit toelaat, ontvangt u nadere informatie.'],
+    fire:['Brandmelding: ontruiming van het gebouw','Er is een brandmelding. Verlaat het gebouw onmiddellijk, rustig en zonder te rennen, via de dichtstbijzijnde nooduitgang. Gebruik geen liften en neem geen bezittingen mee. Volg de aanwijzingen van de organisatie en de hulpverleners op en verzamel op het aangewezen verzamelpunt.','Alarmnummer: 112'],
     pause:['Korte onderbreking','De uitzending van House FM houdt een korte pauze. Wij verzoeken u even te wachten. Zodra wij gereed zijn, wordt de uitzending hervat. Hartelijk dank voor uw begrip.']};
-  function nsStart(){
-    if(S.nsOn)return;var t=NST[S.nsR]||NST.tech;
-    S.nsOn=true;S.nsH=t[0];S.nsM=(S.nsC||'').trim()||t[1];S.nsAt=Date.now();push();apply();
+  function nsStart(k){
+    if(S.nsOn)return;var kk=k||S.nsR,t=NST[kk]||NST.tech;
+    S.nsOn=true;S.nsK=kk;S.nsF=t[2]||'';S.nsH=t[0];S.nsM=((kk===S.nsR?(S.nsC||'').trim():'')||t[1]);S.nsAt=Date.now();push();apply();
     if(beatOn)beat();
     var st=[60,35,15,0],i=0;(function f(){vol(st[i],true);i++;if(i<st.length)setTimeout(f,350);else setTimeout(function(){api('PUT','/me/player/pause');},300);})();
   }
@@ -995,7 +1044,19 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     if(!S.nsOn)return;S.nsOn=false;push();apply();
     api('PUT','/me/player/play').then(function(){setTimeout(function(){vol(Math.round(S.loud),true);},700);});
   }
-  $('nsb').onclick=nsStart;$('ns-off').onclick=nsStop;
+  var annTm=null;
+  function annToggle(){var on=!S.annOn;if(on&&!(S.annT||'').trim()){alert('Vul eerst een tekst in bij "Aankondiging op het scherm" (Instellingen).');return;}
+    S.annOn=on;push();apply();clearTimeout(annTm);if(on&&S.annD>0)annTm=setTimeout(function(){S.annOn=false;push();apply();},S.annD*1000);}
+  $('annb').onclick=annToggle;
+  setInterval(function(){$('annb-l').textContent=S.annOn?'Aankondiging verbergen':'Aankondiging tonen';},400);
+  function cdSt(){var el=$('cd-st');if(!S.endTs){el.textContent='Geen eindtijd ingesteld.';return;}var d=new Date(S.endTs);
+    el.textContent='Einde van de show: '+d.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+    if(document.activeElement!==$('cd-time'))$('cd-time').value=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);}
+  $('cd-time').onchange=function(){var m=/^(\d\d):(\d\d)$/.exec(this.value);if(!m)return;var d=new Date();d.setHours(+m[1],+m[2],0,0);S.endTs=d.getTime();S.cdOn=true;sync();push();apply();cdSt();};
+  $('cd-go').onclick=function(){var n=parseFloat($('cd-min').value);if(!(n>0))return;S.endTs=Date.now()+n*60000;S.cdOn=true;sync();push();apply();cdSt();};
+  $('cd-clr').onclick=function(){S.endTs=0;push();apply();cdSt();};
+  cdSt();
+  $('nsb').onclick=function(){nsStart();};$('nsf').onclick=function(){nsStart('fire');};$('ns-off').onclick=nsStop;
   document.querySelectorAll('[data-fx]').forEach(function(b){b.onclick=function(){var l=+b.dataset.fx;fireMs(l,l===4?S.goal:[25,50,100,150][l],l===4);};});
   $('qr-file').onchange=function(){var f=this.files[0];if(!f)return;if(f.size>400000){alert('Kies een kleinere afbeelding (maximaal 400 KB).');return;}
     var r=new FileReader();r.onload=function(){S.qr=r.result;S.qrOn=true;apply();sync();push();};r.readAsDataURL(f);};
