@@ -321,11 +321,13 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   <div class="colR" id="blk-set" data-blk>
     <h3>Eigen bedrag</h3>
     <div class="r"><input type="number" id="amt" min="0" step="0.5" placeholder="Eigen bedrag" aria-label="Eigen bedrag in euro"><button id="addamt">Toevoegen</button></div>
-    <h3>Co-host</h3>
-    <p style="font-size:.85rem;margin:2px 0">Laat een tweede Mac meekijken en nummers kiezen. Het scherm voor het digibord blijft van deze Mac.</p>
-    <div class="r"><button id="co-start">Start koppelen</button><button id="co-stop" class="alt">Stop</button></div>
+    <h3>Koppelen: co-host en stream</h3>
+    <p style="font-size:.85rem;margin:2px 0">Start koppelen geeft een code. Een co-host vult die in. Streamsoftware (zoals OBS) gebruikt de links hieronder; de code blijft hetzelfde, ook na herstarten.</p>
+    <div class="r"><button id="co-start">Start koppelen</button><button id="co-stop" class="alt">Stop</button><button id="co-new" class="alt">Nieuwe code</button></div>
     <p id="co-hst" style="font-size:1.4rem;font-weight:700;letter-spacing:.15em;margin:6px 0"></p>
     <label>Link voor de co-host<input type="text" id="co-link" readonly></label>
+    <label>Link voor OBS: balk onderin beeld<input type="text" id="co-obs" readonly></label>
+    <label>Link voor OBS: volledig scherm<input type="text" id="co-obs2" readonly></label>
     <label><input type="checkbox" data-k="coplay"> Co-host mag nummers kiezen en pauze/volgende gebruiken</label>
     <label><input type="checkbox" data-k="coedit"> Co-host mag praattijd en BPM aanpassen</label>
     <h3>Telefoon en muziek</h3>
@@ -466,7 +468,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   function fmt(x){return Number(x).toLocaleString('nl-NL',{maximumFractionDigits:2});}
   var M={bpm:0,rem:null,pl:false,ts:0},cur=-1,shown=0,raf,ctx,bc,beatOn=false,view='disp';
   try{bc=new BroadcastChannel('housefm');}catch(e){}
-  function send(m){try{bc&&bc.postMessage(m);}catch(e){}}
+  function send(m){try{bc&&bc.postMessage(m);}catch(e){}if(typeof relay==='function')relay(m);}
 
   view='ctl';var CO=/[?&]cohost/.test(location.search);document.body.className=view+(CO?' co':'');
   $('open').href=new URL('index.html',location.href).href;
@@ -941,7 +943,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   setInterval(function(){if(!$('pg-list').hidden&&spId!==lastRow&&plTracks.length)renderTracks();},2000);
 
   // ===== Co-host: twee Macs koppelen (PeerJS, peer-to-peer) =====
-  var peer=null,conns=[],plsCache=[],cop=null,cconn=null,CS=null,CT=[],lastCoId='';
+  var peer=null,conns=[],screens=[],plsCache=[],cop=null,cconn=null,CS=null,CT=[],lastCoId='';
   function hostSt(t){$('co-hst').textContent=t;}
   function cliSt(t){$('co-st').textContent=t;}
   function loadPeerLib(ok,fail){
@@ -959,11 +961,13 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     hostSt('Verbinden...');
     loadPeerLib(function(){
       if(peer){try{peer.destroy();}catch(e){}}
-      var code=String(Math.floor(100000+Math.random()*900000));
+      var code=lsGet('co_hostcode')||String(Math.floor(100000+Math.random()*900000));
       peer=new Peer('housefm-'+code);
-      peer.on('open',function(){hostSt(code);});
-      peer.on('error',function(e){hostSt(e.type==='unavailable-id'?'Code bezet, probeer opnieuw.':'Koppelen mislukt ('+e.type+'). Probeer de hotspot.');});
-      peer.on('connection',function(c){conns.push(c);
+      peer.on('open',function(){lsSet('co_hostcode',code);lsSet('co_auto','1');hostSt(code);setLinks(code);});
+      peer.on('error',function(e){hostSt(e.type==='unavailable-id'?'Code nog bezet (vorige sessie). Wacht even of kies "Nieuwe code".':'Koppelen mislukt ('+e.type+'). Probeer de hotspot.');});
+      peer.on('connection',function(c){
+        if(c.metadata&&c.metadata.role==='screen'){screens.push(c);c.on('open',function(){try{c.send({t:'s',S:S});c.send(npMsg());}catch(e){}});c.on('close',function(){screens=screens.filter(function(x){return x!==c;});});return;}
+        conns.push(c);
         c.on('open',function(){coSendPls();coSendTracks();});
         c.on('data',onCo);
         c.on('close',function(){conns=conns.filter(function(x){return x!==c;});});});
@@ -981,7 +985,16 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   setInterval(function(){if(conns.length)coSend({t:'st',id:spId,n:spName,pl:spPlaying,pos:posMs(),ts:talkSec(),b:songBpm(),w:S.warn,r:S.red,p:S.coplay!==false,e:S.coedit!==false,nt:noteOf(),nx:nextUp(),ns:!!S.nsOn,pn:PS.t,pc:PS.c});},500);
   $('co-link').value=location.href.split('?')[0].split('#')[0]+'?cohost=1';
   $('co-start').onclick=coHostStart;
-  $('co-stop').onclick=function(){if(peer){try{peer.destroy();}catch(e){}peer=null;}conns=[];hostSt('Koppeling gestopt.');};
+  // schermen (zoals streamsoftware) die via internet meekijken
+  function relay(m){if(!screens||!screens.length)return;screens=screens.filter(function(c){return c.open;});screens.forEach(function(c){try{c.send(m);}catch(e){}});}
+  function npMsg(){return {t:'np',ti:spTitle,ar:spArtist,tx:spText,cv:cover,du:spDur,pr:spPlaying?spProg+Date.now()-spT0:spProg};}
+  setInterval(function(){if(screens.length)relay(npMsg());},1000);
+  function setLinks(code){var base=location.href.split('?')[0].split('#')[0].replace(/controller\.html$/,'index.html');
+    $('co-obs').value=base+'?bar=1&code='+code;$('co-obs2').value=base+'?code='+code;}
+  $('co-new').onclick=function(){lsSet('co_hostcode','');coHostStart();};
+  if(!CO&&lsGet('co_auto')==='1')setTimeout(coHostStart,1200);
+
+  $('co-stop').onclick=function(){if(peer){try{peer.destroy();}catch(e){}peer=null;}conns=[];screens=[];lsSet('co_auto','0');hostSt('Koppeling gestopt.');};
 
   // co-host kant
   function coJoin(){
