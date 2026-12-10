@@ -188,6 +188,20 @@ body.disco .stage{animation:dh 1.2s linear infinite}
 #ann{position:fixed;left:50%;bottom:22vh;transform:translate(-50%,30px);opacity:0;max-width:86vw;background:var(--sun);color:#10063a;padding:14px 28px;border-radius:18px;font-weight:800;font-size:clamp(1.2rem,3.4vw,3rem);text-align:center;box-shadow:6px 6px 0 var(--pink);z-index:7;pointer-events:none;transition:all .45s}
 #ann.show{opacity:1;transform:translate(-50%,0)}
 body.ctl #fx,body.ctl #ban,body.ctl #qrbox,body.ctl #ns,body.ctl #cd,body.ctl #ann{display:none!important}
+#pg-plan[hidden]{display:none}
+#ns-bar{display:none;align-items:center;gap:12px;flex-wrap:wrap;background:#d91e2b;color:#fff;padding:10px 14px;border-radius:12px;margin:10px 0;font-weight:700}
+#ns-bar.on{display:flex}
+#plan-strip{display:none;padding:8px 14px;margin:8px 0;cursor:pointer;text-align:left;font-weight:700;border-width:2px}
+#plan-strip.on{display:block}
+#pn-card .tm{font-size:clamp(2.6rem,9vw,5rem)}
+#pn-rows{display:grid;gap:8px;margin-top:10px}
+.pnr{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:8px;border-radius:12px;background:rgba(15,6,48,.55)}
+.pnr.on{outline:3px solid var(--pink)}.pnr.skip{opacity:.45}.pnr.done{opacity:.6}
+.pnr .tm0{width:76px;font-variant-numeric:tabular-nums;font-weight:700;color:var(--cyan);font-size:.9rem}
+.pnr input[type=text]{flex:1 1 200px;min-width:0;margin:0!important}
+.pnr input.dur{flex:0 0 78px!important;width:78px;text-align:center}
+.pnr select{flex:0 0 auto;min-width:0}
+#panel .pnr button{padding:6px 10px}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{animation-duration:3s!important}}
 </style>
@@ -236,8 +250,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   <div class="hd"><div><h2>Bediening</h2><p class="ro" id="ro"></p></div>
   <p><a class="btn" id="open" target="_blank" rel="noopener">🖥 Open het scherm (voor het digibord)</a></p></div>
   <p style="font-size:.85rem;opacity:.85">Open het scherm in een tweede tabblad of venster van dezelfde browser en sleep het naar het digibord. Sneltoetsen werken als dit tabblad actief is.</p>
+  <div id="plan-strip" class="tk none" role="button" tabindex="0" aria-label="Open het draaiboek"></div>
   <div id="ns-bar" role="alert">🛑 NOODSTOP ACTIEF: het scherm toont de officiële mededeling. <button id="ns-off" class="alt">Hervat uitzending</button></div>
-  <div class="tabs"><button id="tab-main" aria-pressed="true">🎛 Bediening</button><button id="tab-list" aria-pressed="false">🎵 Playlist</button></div>
+  <div class="tabs"><button id="tab-main" aria-pressed="true">🎛 Bediening</button><button id="tab-list" aria-pressed="false">🎵 Playlist</button><button id="tab-plan" aria-pressed="false">📋 Draaiboek</button></div>
   <details class="lay"><summary>⚙ Indeling aanpassen</summary>
     <label><input type="checkbox" data-lay="talk"> Timer</label>
     <label><input type="checkbox" data-lay="blk-qa"> Snelle acties</label>
@@ -381,6 +396,34 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <p style="font-size:.8rem;opacity:.8;margin:2px 0">▶ speelt het nummer meteen. Staat "Eén nummer per keer" uit, dan loopt de lijst daarna door en kun je met ＋ een nummer in de wachtrij zetten. Er moet een Spotify-apparaat actief zijn, bijvoorbeeld de web player.</p>
     <div id="pl-rows"></div>
   </div>
+  <div id="pg-plan" hidden>
+    <div class="tk none" id="pn-card" role="timer" aria-live="off">
+      <div class="st" id="pn-state">Show nog niet gestart</div>
+      <div class="tm" id="pn-time">--:--</div>
+      <div class="tb"><i id="pn-bar"></i></div>
+      <div class="sg" id="pn-next" style="white-space:normal"></div>
+      <div class="sg" id="pn-drift" style="font-weight:700"></div>
+      <div class="sg" id="pn-end"></div>
+    </div>
+    <div class="plbar">
+      <button id="pn-start">▶ Start show</button><button id="pn-prev" class="alt">⏮ Vorige</button><button id="pn-nextb">⏭ Volgende</button>
+      <button id="pn-pause" class="alt">⏸ Pauze</button><button id="pn-m30" class="alt">−30 s</button><button id="pn-p30" class="alt">+30 s</button><button id="pn-reset" class="alt">↺ Opnieuw</button>
+    </div>
+    <p style="font-size:.8rem;opacity:.85;margin:2px 0">Pijltjes ← → = vorige of volgende onderdeel. ⏭ bij een regel start dat onderdeel nu. Onderdelen met "Wacht op mij" lopen uit zonder dat de show doorschuift.</p>
+    <div class="plbar">
+      <label style="margin:0"><input type="checkbox" data-k="planAdv"> Automatisch naar het volgende onderdeel</label>
+      <label style="margin:0"><input type="checkbox" data-k="planAuto"> Nummers automatisch afspelen</label>
+      <label style="margin:0"><input type="checkbox" data-k="planLink"> Aftelklok op het scherm volgt het draaiboek</label>
+      <label style="margin:0">Showlengte (min) <input type="number" data-k="planLen" min="5" style="width:5em;display:inline-block"></label>
+    </div>
+    <p id="pn-total" style="font-size:.85rem;margin:4px 0"></p>
+    <p id="pn-msg" style="font-size:.85rem;margin:2px 0"></p>
+    <div id="pn-rows"></div>
+    <div class="plbar" style="margin-top:10px">
+      <select id="pn-addk" aria-label="Soort onderdeel"><option value="talk">🎙 Praten</option><option value="song">🎵 Nummer</option><option value="extra">⚙ Overig</option></select>
+      <button id="pn-add" class="alt">＋ Onderdeel invoegen</button><button id="pn-sync" class="alt">⏱ Duur van nummers uit Spotify</button><button id="pn-load" class="alt">↻ Playlist laden</button><button id="pn-def" class="alt">Standaardplanning terugzetten</button>
+    </div>
+  </div>
   <div id="co">
     <div class="hd"><h2>Co-host</h2><p id="co-st">Niet verbonden.</p></div>
     <div class="plbar" id="co-join"><input type="text" id="co-code" inputmode="numeric" placeholder="Code van de host (6 cijfers)" aria-label="Code van de host"><button id="co-go">Verbinden</button></div>
@@ -393,6 +436,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     </details>
     <div class="grid">
       <div class="colL">
+        <div class="tk none" id="c-plan" style="display:none;padding:8px 14px;text-align:left;font-weight:700;margin-bottom:10px"></div>
         <div class="tk none" id="c-talk" data-blk><div class="st" id="c-state">Geen verbinding</div><div class="sg" id="c-song"></div><div class="sg" id="c-nt" style="font-weight:700;font-size:1.15rem;white-space:normal"></div><div class="tm" id="c-time">--:--</div><div class="tb"><i id="c-bar"></i></div><div class="sg" id="c-nx" style="margin-bottom:6px"></div></div>
         <div id="c-btns" data-blk><div class="qa">
           <button class="qb alt" id="c-prev"><i>⏮</i><b>Vorige</b></button>
@@ -415,7 +459,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
-  var S={title:'House FM',sub:'Live vanuit het glazen huis, voor KiKa',np:true,manual:'',start:70,max:170,per:.4,goal:250,total:0,name:'',ring:true,qr:'',qrOn:false,qrT:'Doneer direct',ms:'25,50,100,150',msd:[],nsOn:false,nsR:'tech',nsC:'',nsH:'',nsM:'',nsAt:0,annOn:false,annT:'',annD:30,cdOn:false,cdFrom:0,endTs:0,warn:15,red:5,soft:35,ramp:8,one:true,coplay:true,coedit:true,loud:100,volauto:true,dflt:0,pink:'#ff4fa3',sun:'#ffd23f',cyan:'#3de0e0'};
+  var S={title:'House FM',sub:'Live vanuit het glazen huis, voor KiKa',np:true,manual:'',start:70,max:170,per:.4,goal:250,total:0,name:'',ring:true,qr:'',qrOn:false,qrT:'Doneer direct',ms:'25,50,100,150',msd:[],nsOn:false,nsR:'tech',nsC:'',nsH:'',nsM:'',nsAt:0,annOn:false,annT:'',annD:30,cdOn:false,cdFrom:0,endTs:0,warn:15,red:5,soft:35,ramp:8,planAdv:true,planAuto:false,planLink:true,planLen:60,one:true,coplay:true,coedit:true,loud:100,volauto:true,dflt:0,pink:'#ff4fa3',sun:'#ffd23f',cyan:'#3de0e0'};
   try{Object.assign(S,JSON.parse(localStorage.getItem('housefm')||'{}'));}catch(e){}
   if(S.v2!==3){S.soft=35;S.ramp=S.ramp||8;S.v2=3;}
   function save(){try{localStorage.setItem('housefm',JSON.stringify(S));}catch(e){}}
@@ -887,9 +931,11 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   function showPage(n){
     $('pg-main').hidden=n!=='main';$('pg-list').hidden=n!=='list';
     $('tab-main').setAttribute('aria-pressed',n==='main');$('tab-list').setAttribute('aria-pressed',n==='list');
+    $('pg-plan').hidden=n!=='plan';$('tab-plan').setAttribute('aria-pressed',n==='plan');
+    if(n==='plan')renderPlan();
     if(n==='list'){if(!$('pl-sel').options.length)loadPlaylists();else renderTracks();}
   }
-  $('tab-main').onclick=function(){showPage('main');};$('tab-list').onclick=function(){showPage('list');};
+  $('tab-main').onclick=function(){showPage('main');};$('tab-list').onclick=function(){showPage('list');};$('tab-plan').onclick=function(){showPage('plan');};
   $('pl-sel').onchange=loadTracks;$('pl-reload').onclick=loadPlaylists;$('pl-q').addEventListener('input',renderTracks);
   document.querySelectorAll('[data-k=one]').forEach(function(e){e.addEventListener('change',function(){setTimeout(renderTracks,0);});});
   setInterval(function(){if(!$('pg-list').hidden&&spId!==lastRow&&plTracks.length)renderTracks();},2000);
@@ -932,7 +978,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     else if(m.t==='nsoff'&&play)nsStop();
     else if(m.t==='edit'&&edit&&m.id){var o=times[m.id]||{s:0};if(m.s>=0)o.s=Math.round(m.s*10)/10;if(m.b>=40&&m.b<=220)o.b=m.b;if(m.n)o.n=m.n;if(typeof m.note==='string')o.note=m.note.slice(0,200);times[m.id]=o;saveTimes();renderList();}
   }
-  setInterval(function(){if(conns.length)coSend({t:'st',id:spId,n:spName,pl:spPlaying,pos:posMs(),ts:talkSec(),b:songBpm(),w:S.warn,r:S.red,p:S.coplay!==false,e:S.coedit!==false,nt:noteOf(),nx:nextUp(),ns:!!S.nsOn});},500);
+  setInterval(function(){if(conns.length)coSend({t:'st',id:spId,n:spName,pl:spPlaying,pos:posMs(),ts:talkSec(),b:songBpm(),w:S.warn,r:S.red,p:S.coplay!==false,e:S.coedit!==false,nt:noteOf(),nx:nextUp(),ns:!!S.nsOn,pn:PS.t,pc:PS.c});},500);
   $('co-link').value=location.href.split('?')[0].split('#')[0]+'?cohost=1';
   $('co-start').onclick=coHostStart;
   $('co-stop').onclick=function(){if(peer){try{peer.destroy();}catch(e){}peer=null;}conns=[];hostSt('Koppeling gestopt.');};
@@ -989,6 +1035,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     $('c-state').textContent=label;$('c-song').textContent=sg;$('c-time').textContent=tm;$('c-bar').style.width=(frac*100)+'%';
     var okc=CS&&now-CS.at<3000;$('c-nt').textContent=okc&&CS.nt?'📝 '+CS.nt:'';$('c-nx').textContent=okc&&CS.nx?CS.nx:'';
     $('c-ns').querySelector('b').textContent=(CS&&CS.ns)?'Hervat uitzending':'Noodstop';
+    var pe=$('c-plan');if(okc&&CS.pn){pe.textContent=CS.pn;pe.className='tk '+(CS.pc||'none');pe.style.display='block';}else pe.style.display='none';
     var show=CS&&CS.p!==false;$('c-btns').querySelectorAll('button').forEach(function(x){x.style.display=show?'':'none';});
   }
   $('co-go').onclick=coJoin;$('co-code').value=lsGet('co_code')||'';
@@ -1028,6 +1075,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     if(e.code==='Space'){e.preventDefault();if(!e.repeat)dk(true);}
     else if(e.key==='Escape')nsStart();
     else if(e.key==='a'||e.key==='A')annToggle();
+    else if(e.key==='ArrowRight'){e.preventDefault();planNext();}
+    else if(e.key==='ArrowLeft'){e.preventDefault();planPrev();}
   });
   document.addEventListener('keyup',function(e){if(e.code==='Space')dk(false);});
   var NST={tech:['Tijdelijke onderbreking van de uitzending','Door een technische storing is de uitzending van House FM tijdelijk onderbroken. Onze technici werken aan een spoedige oplossing. Wij verzoeken u vriendelijk geduld te betrachten en ter plaatse te blijven. U wordt op de hoogte gesteld zodra de uitzending wordt hervat.'],
@@ -1060,13 +1109,119 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   document.querySelectorAll('[data-fx]').forEach(function(b){b.onclick=function(){var l=+b.dataset.fx;fireMs(l,l===4?S.goal:[25,50,100,150][l],l===4);};});
   $('qr-file').onchange=function(){var f=this.files[0];if(!f)return;if(f.size>400000){alert('Kies een kleinere afbeelding (maximaal 400 KB).');return;}
     var r=new FileReader();r.onload=function(){S.qr=r.result;S.qrOn=true;apply();sync();push();};r.readAsDataURL(f);};
-  $('bk-out').onclick=function(){var d={v:1,S:S,times:times,lay:LAY},a=document.createElement('a');
+  $('bk-out').onclick=function(){var d={v:1,S:S,times:times,lay:LAY,plan:PL},a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([JSON.stringify(d)],{type:'application/json'}));a.download='house-fm-backup.json';document.body.appendChild(a);a.click();a.remove();};
   $('bk-in').onclick=function(){$('bk-file').click();};
   $('bk-file').onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();
     r.onload=function(){try{var d=JSON.parse(r.result);if(!d||typeof d!=='object')throw 0;
       if(d.S)Object.assign(S,d.S);S.nsOn=false;if(d.times){Object.keys(d.times).forEach(function(k){times[k]=d.times[k];});saveTimes();}
-      if(d.lay){LAY=d.lay;lsSet('housefm_lay',JSON.stringify(LAY));}save();location.reload();}catch(e){alert('Dit bestand is geen geldige back-up.');}};r.readAsText(f);};
+      if(d.lay){LAY=d.lay;lsSet('housefm_lay',JSON.stringify(LAY));}if(d.plan&&d.plan.items)lsSet('housefm_plan',JSON.stringify(d.plan));save();location.reload();}catch(e){alert('Dit bestand is geen geldige back-up.');}};r.readAsText(f);};
+
+  // ===== draaiboek: planning met timer, flexibel te verschuiven =====
+  var PLK='housefm_plan',lastEnd=0,PS={t:'',c:''};
+  var DEF=[['Intro-jingle',21,'extra'],['Uitleg van het concept',69,'talk'],['Uitleg over het nummer en daarna start',18,'talk'],['Uitleg eindigen met nummer op de achtergrond',12,'talk'],
+    ['17 – MK',196,'song','mk 17'],['Intro show',29,'talk'],['Geluid afspelen',30,'extra'],['Nummer alleen met beat; mensen vragen te bellen en te winnen',45,'talk'],['Nummer starten en intro',16,'talk'],
+    ['Free – Ultra Naté',233,'song','ultra free'],['Update donatie en BPM',31,'talk'],['Praten voor de muziek',20,'talk'],['Muziek aan: Levels',6,'extra'],['Levels – Avicii',200,'song','levels'],
+    ['Bellen met mensen / anekdotes meneer Kleef / tussenstand geld',270,'talk','',true],['Waiting for Love – Avicii',231,'song','waiting love'],['Update donatie en BPM, oproep om te bellen',73,'talk'],
+    ['Summer – Calvin Harris',223,'song','calvin summer'],['Bellen met mensen / winactie',257,'talk','',true],['It Goes Like Nanana – Peggy Gou',232,'song','nanana'],
+    ['Update donatie en BPM + anekdote',128,'talk'],['Free Your Mind – Prospa, Cloonee, Sybil',202,'song','free your mind'],['Bellen met mensen / tussenstand',278,'talk','',true],
+    ['B.O.T.A. – Eliza Rose',227,'song','baddest'],['Update donatie en BPM, laatste oproep',133,'talk'],
+    ['Reserve: Children – Alfons, BAYZY, Oleria',136,'song','children',false,true],['Reserve: Can\'t Get You out of My Head – Mondello\'G',149,'song','mondello',false,true],
+    ['Hardcore Vibes – Dune (slotnummer)',213,'song','hardcore vibes'],['Eindstand en bedankwoord',207,'talk','',true]];
+  function mkItems(){return DEF.map(function(r,i){return {id:'i'+i,t:r[0],d:r[1],k:r[2],q:r[3]||'',h:!!r[4],skip:!!r[5]};});}
+  var PL=null;try{PL=JSON.parse(lsGet(PLK)||'null');}catch(e){PL=null;}
+  if(!PL||!PL.items)PL={items:mkItems(),cur:-1,t0:0,curStart:0,pausedAt:0};
+  function savePlan(){lsSet(PLK,JSON.stringify(PL));}
+  function parseDur(v){v=String(v).trim();var m=/^(\d+):(\d{1,2})$/.exec(v);if(m)return (+m[1])*60+(+m[2]);var n=parseFloat(v);return n>=0?Math.round(n):null;}
+  function clk(ms){return new Date(ms).toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit',second:'2-digit'});}
+  function nextIdx(i){for(var j=i+1;j<PL.items.length;j++)if(!PL.items[j].skip)return j;return PL.items.length;}
+  function prevIdx(i){for(var j=i-1;j>=0;j--)if(!PL.items[j].skip)return j;return -1;}
+  function offsetOf(i){var t=0;for(var j=0;j<i&&j<PL.items.length;j++)if(!PL.items[j].skip)t+=PL.items[j].d;return t;}
+  function pnMsg(t){$('pn-msg').textContent=t;}
+  function findTrack(it){
+    var terms=String(it.q||'').toLowerCase().split(/\s+/).filter(Boolean);if(!terms.length||!plTracks)return null;
+    return plTracks.filter(function(t){var n=nameKey(t).toLowerCase().replace(/[’'`]/g,'');return terms.every(function(k){return n.indexOf(k)>-1;});})[0]||null;
+  }
+  function playPlanSong(it,retry){
+    var t=findTrack(it);
+    if(!t){if(!retry&&(!plTracks||!plTracks.length)){pnMsg('Playlist laden...');loadPlaylists();setTimeout(function(){playPlanSong(it,true);},3000);return;}pnMsg('Nummer niet gevonden in de geladen playlist: "'+it.t+'". Controleer de zoekwoorden.');return;}
+    pnMsg('Speelt: '+t.name);playTrack(t);
+  }
+  function planGo(i){
+    var n=PL.items.length,now=Date.now();
+    if(i>=0&&i<n&&PL.items[i].skip)i=nextIdx(i);if(i<0)i=0;
+    if(PL.cur<0||!PL.t0)PL.t0=now-offsetOf(i)*1000;
+    PL.pausedAt=0;PL.cur=Math.min(i,n);PL.curStart=now;savePlan();renderPlan();
+    if(PL.cur<n){var it=PL.items[PL.cur];if(S.planAuto&&it.k==='song')playPlanSong(it);}
+  }
+  function planNext(){if(PL.cur<0)return;planGo(nextIdx(Math.min(PL.cur,PL.items.length)));}
+  function planPrev(){if(PL.cur<0)return;var p=prevIdx(Math.min(PL.cur,PL.items.length));planGo(p<0?0:p);}
+  function mv(i,d){var j=i+d;if(j<0||j>=PL.items.length)return;var t=PL.items[i];PL.items[i]=PL.items[j];PL.items[j]=t;if(PL.cur===i)PL.cur=j;else if(PL.cur===j)PL.cur=i;savePlan();renderPlan();}
+  function renderPlan(){
+    var box=$('pn-rows');box.textContent='';
+    PL.items.forEach(function(it,i){
+      var row=document.createElement('div');row.className='pnr';
+      var tm=document.createElement('span');tm.className='tm0';
+      var ks=document.createElement('select');[['talk','🎙 Praten'],['song','🎵 Nummer'],['extra','⚙ Overig']].forEach(function(o){var op=document.createElement('option');op.value=o[0];op.textContent=o[1];ks.appendChild(op);});
+      ks.value=it.k;ks.setAttribute('aria-label','Soort');ks.onchange=function(){it.k=ks.value;savePlan();renderPlan();};
+      var ti=document.createElement('input');ti.type='text';ti.value=it.t;ti.setAttribute('aria-label','Titel van onderdeel '+(i+1));ti.onchange=function(){it.t=ti.value;savePlan();planTick();};
+      var du=document.createElement('input');du.type='text';du.className='dur';du.value=mmss(it.d);du.setAttribute('aria-label','Duur (mm:ss)');
+      du.onchange=function(){var v=parseDur(du.value);if(v===null){du.value=mmss(it.d);return;}it.d=v;du.value=mmss(v);savePlan();planTick();};
+      var els=[tm,ks,ti,du];
+      if(it.k==='song'){var q=document.createElement('input');q.type='text';q.value=it.q||'';q.placeholder='zoekwoorden';q.setAttribute('aria-label','Zoekwoorden voor het nummer');q.style.flex='0 1 140px';q.onchange=function(){it.q=q.value;savePlan();renderPlan();};els.push(q);}
+      function chk(label,prop){var l=document.createElement('label');l.style.cssText='margin:0;font-size:.8rem';var c=document.createElement('input');c.type='checkbox';c.checked=!!it[prop];c.onchange=function(){it[prop]=c.checked;savePlan();planTick();};l.appendChild(c);l.appendChild(document.createTextNode(' '+label));return l;}
+      function btn(txt,lab,fn,alt){var b=document.createElement('button');b.textContent=txt;b.setAttribute('aria-label',lab);if(alt)b.className='alt';b.onclick=fn;return b;}
+      els.push(chk('Wacht op mij','h'),chk('Overslaan','skip'));
+      if(it.k==='song'&&it.q)els.push(btn('▶','Speel dit nummer',function(){playPlanSong(it);}));
+      els.push(btn('⏭','Start dit onderdeel nu',function(){planGo(i);}),btn('▲','Omhoog',function(){mv(i,-1);},1),btn('▼','Omlaag',function(){mv(i,1);},1),
+        btn('✕','Verwijder dit onderdeel',function(){if(confirm('Dit onderdeel verwijderen?')){PL.items.splice(i,1);if(PL.cur>i)PL.cur--;savePlan();renderPlan();}},1));
+      els.forEach(function(e){row.appendChild(e);});box.appendChild(row);
+    });
+    planTick();
+  }
+  function planTick(){
+    var items=PL.items,n=items.length,now=PL.pausedAt||Date.now(),run=PL.cur>=0&&PL.cur<n,tot=0,off=[],starts=[],i;
+    items.forEach(function(it,k){off[k]=tot;if(!it.skip)tot+=it.d;});
+    var cls='none',label='Show nog niet gestart',tm=mmss(tot),frac=0,nx='',dr='',en='';
+    PS={t:'',c:''};
+    if(run){
+      var it=items[PL.cur],rem=PL.curStart+it.d*1000-now,cur=Math.max(now,PL.curStart+it.d*1000);starts[PL.cur]=PL.curStart;
+      for(i=PL.cur+1;i<n;i++){if(items[i].skip){starts[i]=null;continue;}starts[i]=cur;cur+=items[i].d*1000;}
+      var endProj=cur,nk=nextIdx(PL.cur);
+      if(rem>30000){cls='ok';label='Nu: '+it.t;}else if(rem>10000){cls='warn';label='Bijna klaar: '+it.t;}else if(rem>0){cls='red';label='Afronden: '+it.t;}else{cls='red';label=(it.h?'OVERTIJD: ':'Tijd om: ')+it.t;}
+      tm=rem>0?mmss(rem/1000):'+'+mmss(-rem/1000);frac=it.d>0?Math.min(1,Math.max(0,1-rem/(it.d*1000))):1;
+      if(PL.pausedAt)label='⏸ Gepauzeerd · '+label;
+      nx=nk<n?'Straks: '+items[nk].t+' ('+mmss(items[nk].d)+') om '+clk(starts[nk]):'Dit is het laatste onderdeel.';
+      var d=(PL.curStart-(PL.t0+off[PL.cur]*1000))/1000;dr=Math.abs(d)<3?'Op schema':(d>0?'Achter op schema: +':'Voor op schema: −')+mmss(Math.abs(d));
+      var ed=(endProj-(PL.t0+(S.planLen||60)*60000))/1000;
+      en='Einde om '+clk(endProj)+(Math.abs(ed)<3?' (precies op tijd)':ed>0?' ('+mmss(ed)+' te laat)':' ('+mmss(-ed)+' te vroeg)');
+      PS={t:'📋 '+label+' · '+tm+(nk<n?' · Straks: '+items[nk].t:''),c:cls};
+      if(!PL.pausedAt&&S.planAdv&&!it.h&&rem<=0){planGo(nk);return;}
+      if(S.planLink&&!PL.pausedAt){var e=Math.round(endProj/1000)*1000;if(Math.abs(e-S.endTs)>2000&&Date.now()-lastEnd>5000){lastEnd=Date.now();S.endTs=e;S.cdOn=true;push();apply();cdSt();}}
+    }else if(PL.cur>=n&&PL.cur>=0){cls='done';label='Show afgelopen';tm='✓';frac=1;}
+    else{var fi=nextIdx(-1);nx=fi<n?'Eerste onderdeel: '+items[fi].t:'';}
+    var card=$('pn-card');card.className='tk '+cls;
+    $('pn-state').textContent=label;$('pn-time').textContent=tm;$('pn-bar').style.width=(frac*100)+'%';$('pn-next').textContent=nx;$('pn-drift').textContent=dr;$('pn-end').textContent=en;
+    $('pn-total').textContent='Totaal gepland: '+mmss(tot)+' · showlengte '+(S.planLen||60)+' min'+(Math.abs(tot-(S.planLen||60)*60)>2?' (verschil '+(tot>(S.planLen||60)*60?'+':'−')+mmss(Math.abs(tot-(S.planLen||60)*60))+')':'');
+    $('pn-pause').textContent=PL.pausedAt?'▶ Hervat':'⏸ Pauze';$('pn-start').textContent=PL.cur>=0?'▶ Opnieuw starten':'▶ Start show';
+    var rows=$('pn-rows').children;
+    for(i=0;i<rows.length;i++){var r=rows[i],x=items[i];if(!x)continue;
+      r.className='pnr'+(run&&i===PL.cur?' on':'')+(x.skip?' skip':'')+(PL.cur>=0&&i<PL.cur?' done':'');
+      r.firstChild.textContent=x.skip?'—':(run&&i>=PL.cur?clk(starts[i]):(PL.cur>=0&&i<PL.cur?'✓':mmss(off[i])));}
+    var st=$('plan-strip');st.className='tk '+(PS.t?PS.c+' on':'none');st.textContent=PS.t;
+  }
+  $('pn-start').onclick=function(){if(PL.cur>=0&&!confirm('De show opnieuw starten vanaf het eerste onderdeel?'))return;PL.cur=-1;PL.t0=0;planGo(nextIdx(-1));};
+  $('pn-nextb').onclick=planNext;$('pn-prev').onclick=planPrev;
+  $('pn-pause').onclick=function(){var now=Date.now();if(PL.cur<0||PL.cur>=PL.items.length)return;if(PL.pausedAt){PL.curStart+=now-PL.pausedAt;PL.pausedAt=0;}else PL.pausedAt=now;savePlan();planTick();};
+  function adj(dd){if(PL.cur<0||PL.cur>=PL.items.length)return;var it=PL.items[PL.cur];it.d=Math.max(5,it.d+dd);savePlan();renderPlan();}
+  $('pn-p30').onclick=function(){adj(30);};$('pn-m30').onclick=function(){adj(-30);};
+  $('pn-reset').onclick=function(){if(!confirm('De show-timer terugzetten? De planning blijft staan.'))return;PL.cur=-1;PL.t0=0;PL.pausedAt=0;savePlan();renderPlan();};
+  $('pn-add').onclick=function(){var at=PL.cur>=0&&PL.cur<PL.items.length?PL.cur+1:PL.items.length;PL.items.splice(at,0,{id:'n'+Date.now(),t:'Nieuw onderdeel',d:60,k:$('pn-addk').value,q:'',h:false,skip:false});savePlan();renderPlan();};
+  $('pn-def').onclick=function(){if(!confirm('De standaardplanning terugzetten? Je eigen wijzigingen aan de planning gaan verloren.'))return;PL.items=mkItems();PL.cur=-1;PL.t0=0;PL.pausedAt=0;savePlan();renderPlan();};
+  $('pn-load').onclick=function(){pnMsg('Playlist laden...');loadPlaylists();};
+  $('pn-sync').onclick=function(){var c=0;PL.items.forEach(function(it){if(it.k!=='song')return;var t=findTrack(it);if(t&&t.duration_ms){it.d=Math.round(t.duration_ms/1000);c++;}});savePlan();renderPlan();pnMsg(c?c+' nummers aangepast aan de duur in Spotify.':'Geen nummers gevonden: laad eerst de playlist.');};
+  $('plan-strip').onclick=function(){showPage('plan');};
+  renderPlan();setInterval(planTick,500);
   apply();sync();renderNp();
 })();
 </script>
