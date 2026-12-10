@@ -516,7 +516,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   var brs=[].slice.call($('bars').children),RB=brs.map(function(){return .4+Math.random()*.6;}),svgH=document.querySelector('svg.house');
   var BV=brs.map(function(){return .12;}),HS={tx:0,rot:0,ty:0,sc:1};
   function frame(){
-    var now=Date.now(),recent=now-M.ts<3000,sb=$('sb');
+    var now=Date.now(),recent=now-M.ts<5000,sb=$('sb');
     if(recent&&M.bpm>0){sb.hidden=false;sb.textContent='NUMMER · '+Math.round(M.bpm*10)/10+' BPM';}else sb.hidden=true;
     if(!(recent&&M.pl)){$('bars').classList.remove('js');svgH.style.transform='';requestAnimationFrame(frame);return;}
     var bpm=M.bpm>0?M.bpm:(cur>0?cur:100),B=60000/bpm,t=M.rem===null?-(now%1e9):M.rem-(now-M.ts);
@@ -548,29 +548,35 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     };
     setInterval(barSync,250);barSync();
   }
-  var rpeer=null,rconn=null,rtry=null;
+  var rpeer=null,rconn=null,rtry=null,rlnk=null,fails=0;
+  function lnkLater(t){clearTimeout(rlnk);rlnk=setTimeout(function(){lnk(t);},5000);}
   function loadLib(ok,fail){
     if(window.Peer)return ok();
     var urls=['https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js','https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js'],i=0;
     (function next(){var sc=document.createElement('script');sc.src=urls[i];sc.onload=ok;
       sc.onerror=function(){i++;if(i<urls.length)next();else fail('Kon de koppelbibliotheek niet laden.');};document.head.appendChild(sc);})();
   }
+  function lost(){lnkLater('Verbinding weg, opnieuw proberen...');clearTimeout(rtry);fails++;rtry=setTimeout(dial,Math.min(8000,700*Math.pow(2,Math.min(fails,4))));}
+  function wire(c){
+    c.on('open',function(){fails=0;lastMsg=Date.now();clearTimeout(rlnk);lnk('');});
+    c.on('data',function(m){onMsg(m);});c.on('close',lost);c.on('error',lost);
+  }
+  function dial(){
+    if(!rpeer||rpeer.destroyed||rpeer.disconnected){screenConnect();return;}
+    try{if(rconn)rconn.close();}catch(e){}
+    rconn=rpeer.connect('housefm-'+SCODE,{reliable:true,metadata:{role:'screen'}});wire(rconn);
+  }
   function screenConnect(){
-    function retry(){lnk('Verbinding weg, opnieuw proberen...');clearTimeout(rtry);rtry=setTimeout(screenConnect,5000);}
-    lnk('Verbinden met de controller (code '+SCODE+')...');clearTimeout(rtry);
+    if(!lastMsg)lnk('Verbinden met de controller (code '+SCODE+')...');clearTimeout(rtry);
     loadLib(function(){
       try{if(rpeer)rpeer.destroy();}catch(e){}
       rpeer=new Peer();
-      rpeer.on('error',retry);
-      rpeer.on('open',function(){
-        rconn=rpeer.connect('housefm-'+SCODE,{reliable:true,metadata:{role:'screen'}});
-        rconn.on('open',function(){lastMsg=Date.now();lnk('');});
-        rconn.on('data',function(m){onMsg(m);});
-        rconn.on('close',retry);rconn.on('error',retry);
-      });
+      rpeer.on('error',lost);
+      rpeer.on('disconnected',function(){try{rpeer.reconnect();}catch(e){}});
+      rpeer.on('open',function(){dial();});
     },function(msg){lnk(msg);rtry=setTimeout(screenConnect,8000);});
   }
-  if(remote){screenConnect();setInterval(function(){if(lastMsg&&Date.now()-lastMsg>7000){lastMsg=0;screenConnect();}},3000);}
+  if(remote){screenConnect();setInterval(function(){if(lastMsg&&Date.now()-lastMsg>6000){lastMsg=0;lost();}},2000);}
   apply();sync();renderNp();
 })();
 </script>
