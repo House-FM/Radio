@@ -130,6 +130,17 @@ body.disco .stage{animation:dh 1.2s linear infinite}
 @keyframes cdp{50%{transform:scale(1.08)}}
 .cd.done #cd-t{color:var(--cyan)}
 @media(max-width:900px){.cd{top:11vh}}
+#gm{position:fixed;left:50%;top:18vh;transform:translate(-50%,-20px) scale(.95);opacity:0;pointer-events:none;z-index:6;width:min(900px,86vw);text-align:center;background:linear-gradient(135deg,rgba(27,10,69,.96),rgba(60,18,120,.96));border:4px solid var(--cyan);border-radius:24px;padding:2.2vh 3vw;box-shadow:0 10px 40px rgba(0,0,0,.5);transition:all .4s}
+#gm.show{opacity:1;transform:translate(-50%,0) scale(1)}
+body.bar-top #gm{top:24vh}
+.gm-h{font-family:'Bungee',Impact,sans-serif;font-size:clamp(1.1rem,3vw,2.4rem);color:var(--cyan);letter-spacing:.05em}
+.gm-q{font-family:'Bungee',Impact,sans-serif;font-size:clamp(2.4rem,9vw,7rem);color:var(--sun);text-shadow:4px 4px 0 var(--pink);line-height:1.1;word-break:break-word}
+.gm-q.ans{font-size:clamp(1.4rem,4.4vw,3.4rem)}
+.gm-d{font-size:clamp(1rem,2.6vw,2rem);font-weight:800;letter-spacing:.3em;color:var(--pink)}
+.gm-t{font-weight:700;font-size:clamp(1rem,2.4vw,1.9rem);color:#fff;margin-top:.6vh}
+.gm-v{font-size:clamp(1rem,2.8vw,2.2rem);font-weight:700;font-style:italic;color:var(--cyan);margin-top:.8vh}.gm-v:empty{display:none}
+.gm-c{font-weight:800;font-size:clamp(1rem,2.6vw,2.1rem);color:var(--sun);margin-top:.8vh}
+body.ctl #gm{display:none!important}
 #ann{position:fixed;left:50%;bottom:22vh;transform:translate(-50%,30px);opacity:0;max-width:86vw;background:var(--sun);color:#10063a;padding:14px 28px;border-radius:18px;font-weight:800;font-size:clamp(1.2rem,3.4vw,3rem);text-align:center;box-shadow:6px 6px 0 var(--pink);z-index:7;pointer-events:none;transition:all .45s}
 #ann.show{opacity:1;transform:translate(-50%,0)}
 #barv,#lnk{display:none}
@@ -204,6 +215,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 </div>
 <div id="lnk"></div>
 <div class="cd" id="cd"><div id="cd-l"></div><div id="cd-t"></div></div>
+<div id="gm" role="status" aria-live="polite"><div class="gm-h">🥁 RAAD DE BEAT</div><div class="gm-q" id="gm-q">?</div><div class="gm-d" id="gm-d"></div><div class="gm-t" id="gm-t"></div><div class="gm-v" id="gm-v"></div><div class="gm-c" id="gm-c"></div></div>
 <div id="ann" role="status" aria-live="polite"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="ban" role="status" aria-live="polite"><b id="ban-t"></b><span id="ban-s"></span></div>
@@ -292,6 +304,11 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     if(nsOn){$('ns-h').textContent=S.nsH||'Mededeling';$('ns-m').textContent=S.nsM||'';var dd=new Date(S.nsAt||Date.now());$('ns-since').textContent='Sinds '+dd.toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});$('ns-ref').textContent=S.nsF||((S.title||'House FM')+' · '+dd.toLocaleDateString('nl-NL'));$('ns').classList.toggle('fire',S.nsK==='fire');if(view==='disp'&&beatOn){beatOn=false;playBeat(false);}}
     var nb=$('ns-bar');if(nb)nb.classList.toggle('on',nsOn);
     var an=$('ann'),ao=!!S.annOn&&(S.annT||'').trim();if(ao)an.textContent=S.annT;an.classList.toggle('show',!!ao);
+    var gm=$('gm');if(gm){var gon=!!S.gmOn,gn=S.gmN||4,gs=Math.min(gn,Math.max(0,S.gmStage||0)),gq=$('gm-q');gm.classList.toggle('show',gon);
+      if(gon){gq.textContent=S.gmShow?(S.gmAns||'?'):'?';gq.classList.toggle('ans',!!S.gmShow);
+        $('gm-d').textContent=Array(gs+1).join('●')+Array(gn-gs+1).join('○');
+        $('gm-t').textContent=S.gmShow?(S.gmWin?'Winnaar: '+S.gmWin+' 🎉':'Het antwoord!'):'Hint '+gs+' van '+gn;
+        $('gm-v').textContent=S.gmShow?'':(S.gmV?'💬 '+S.gmV:'');$('gm-c').textContent=S.gmShow?'':((S.gmTxt||'')+(S.gmTel?'  ·  '+S.gmTel:''));}}
     var qb=$('qrbox'),qok=S.qrOn&&/^(https:\/\/|data:image\/)/.test(S.qr||'');qb.style.display=qok?'block':'none';
     if(qok){var qi=$('qr-img');if(qi.getAttribute('src')!==S.qr)qi.src=S.qr;$('qr-cap').textContent=S.qrT||'';}
   }
@@ -393,7 +410,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     else if(m.t==='sp'){var q=$('spst');if(q)q.textContent='Spotify: '+m.s;}
     else if(m.t==='m'){M={bpm:m.bpm,rem:m.rem,pl:m.pl,on:m.on,ts:Date.now()};}
     else if(m.t==='np'){if(view==='disp'){spTitle=m.ti||'';spArtist=m.ar||'';spText=m.tx||'';cover=m.cv||'';spDur=m.du||0;spProg=m.pr||0;spT0=Date.now();renderNp();}}
-    else if(view==='disp'){if(m.t==='pop')pop(m.n);else if(m.t==='call')showCall(m.k);else if(m.t==='beat'){beatOn=m.on;playBeat(m.on);}else if(m.t==='ms')surprise(m.l,m.a,m.f);}
+    else if(view==='disp'){if(m.t==='pop')pop(m.n);else if(m.t==='call')showCall(m.k);else if(m.t==='beat'){beatOn=m.on;playBeat(m.on);}else if(m.t==='ms')surprise(m.l,m.a,m.f);else if(m.t==='fxc')confetti(220);}
   }
   if(bc)bc.onmessage=function(e){onMsg(e.data);};
   addEventListener('storage',function(e){if(e.key==='housefm'&&e.newValue){try{Object.assign(S,JSON.parse(e.newValue));apply();sync();}catch(x){}}});
