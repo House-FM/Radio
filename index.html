@@ -12,7 +12,7 @@ box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:en
 *,*::before,*::after{box-sizing:inherit}
 html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:'DM Sans',system-ui,sans-serif}
 body{background:radial-gradient(ellipse at 30% 20%,var(--bg2),var(--bg) 70%);min-height:100vh;overflow-x:hidden}
-.stage{max-width:1400px;margin:0 auto;padding:20px}
+.stage{width:min(76vw,1500px);margin:0 auto;padding:5vh 0 4vh}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
 h1{font-family:'Bungee',Impact,sans-serif;font-size:clamp(2rem,5vw,5rem);margin:0;line-height:1;color:var(--sun);text-shadow:3px 3px 0 var(--pink)}
 .sub{margin:6px 0 0;font-weight:600;font-size:clamp(1rem,2vw,2rem)}
@@ -23,10 +23,10 @@ h1{font-family:'Bungee',Impact,sans-serif;font-size:clamp(2rem,5vw,5rem);margin:
 .bpm .l{font-weight:600;letter-spacing:.1em}
 .pop{position:absolute;right:0;top:0;font-family:'Bungee',Impact,sans-serif;font-size:2rem;color:var(--sun);animation:fly 1.3s ease-out forwards;pointer-events:none}
 @keyframes fly{to{transform:translateY(-70px);opacity:0}}
-.mid{display:flex;align-items:center;justify-content:center;gap:2vw;margin-top:6px}
+.mid{display:flex;align-items:center;justify-content:center;gap:2vw;margin-top:2vh}
 .glow{fill:none;transform-origin:200px 330px;animation:ring calc(var(--beat)*1s) ease-out infinite}
-.g1{stroke:var(--pink);stroke-width:4}.g2{stroke:var(--cyan);stroke-width:3;animation-delay:calc(var(--beat)*.5s)}
-@keyframes ring{0%{opacity:calc(.3 + .5*var(--amp));transform:scale(.6)}100%{opacity:0;transform:scale(calc(1.1 + .5*var(--amp)))}}
+.g1{stroke:var(--pink);stroke-width:2}.g2{stroke:var(--cyan);stroke-width:1.5;animation-delay:calc(var(--beat)*.5s)}
+@keyframes ring{0%{opacity:calc(.05 + .12*var(--amp));transform:scale(.6)}100%{opacity:0;transform:scale(calc(1.1 + .5*var(--amp)))}}
 .hs{fill:var(--bg2);stroke:var(--sun);stroke-width:6;stroke-linejoin:round}
 .w{animation:pulse calc(var(--beat)*1s) ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
 .w1,.w5{fill:var(--pink)}.w2,.w6{fill:var(--sun)}.w3,.w4{fill:var(--cyan)}
@@ -103,7 +103,7 @@ kbd{background:#0f0630;border:2px solid var(--bg2);border-radius:6px;padding:1px
 #ban.show{opacity:1;transform:translate(-50%,0) scale(1)}
 #ban b{display:block;font-family:'Bungee',Impact,sans-serif;font-size:clamp(2rem,7vw,6rem);color:var(--sun);text-shadow:4px 4px 0 var(--pink)}
 #ban span{font-size:clamp(1rem,2.4vw,2rem);font-weight:700;color:#fff}
-#qrbox{position:fixed;right:2vw;top:50%;transform:translateY(-50%);background:#fff;padding:12px;border-radius:16px;text-align:center;color:#10063a;font-weight:800;font-size:clamp(.9rem,2.2vmin,1.9rem);display:none;z-index:4;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+#qrbox{position:fixed;left:calc(50% + min(700px,64vh)/2 + 3vw);right:auto;top:50%;transform:translateY(-50%);background:#fff;padding:12px;border-radius:16px;text-align:center;color:#10063a;font-weight:800;font-size:clamp(.9rem,2.2vmin,1.9rem);display:none;z-index:4;box-shadow:0 8px 30px rgba(0,0,0,.45)}
 #qrbox img{display:block;width:clamp(140px,var(--qs,32vmin),80vmin);height:auto;margin:0 auto 6px}
 body.disco .stage{animation:dh 1.2s linear infinite}
 @keyframes dh{to{filter:hue-rotate(360deg)}}
@@ -123,7 +123,7 @@ body.disco .stage{animation:dh 1.2s linear infinite}
 #ns.fire .nsb,#ns.fire .nsf{color:#ffd23f}
 #ns.fire .nsf{border-top-color:#b3454b}
 #ns.fire svg path{stroke:#ffd23f}#ns.fire svg rect,#ns.fire svg circle{fill:#ffd23f}
-.cd{position:fixed;top:1.5vh;left:50%;transform:translateX(-50%);text-align:center;z-index:5;display:none;text-shadow:3px 3px 0 var(--pink)}
+.cd{position:fixed;top:5vh;left:50%;transform:translateX(-50%);text-align:center;z-index:5;display:none;text-shadow:3px 3px 0 var(--pink)}
 .cd #cd-l{font-size:clamp(.7rem,1.4vw,1.2rem);letter-spacing:.2em;text-transform:uppercase;color:var(--cyan);font-weight:700}
 .cd #cd-t{font-family:'Bungee',Impact,sans-serif;font-size:clamp(1.6rem,4.2vw,4rem);color:var(--sun);font-variant-numeric:tabular-nums}
 .cd.urgent #cd-t{color:#ff4d4d;animation:cdp 1s ease-in-out infinite}
