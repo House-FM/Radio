@@ -104,6 +104,13 @@ kbd{background:#0f0630;border:2px solid var(--bg2);border-radius:6px;padding:1px
 #ban b{display:block;font-family:'Bungee',Impact,sans-serif;font-size:clamp(2rem,7vw,6rem);color:var(--sun);text-shadow:4px 4px 0 var(--pink)}
 #ban span{font-size:clamp(1rem,2.4vw,2rem);font-weight:700;color:#fff}
 #qrbox{position:fixed;left:calc(50% + min(700px,64vh)/2 + 3vw);right:auto;top:50%;transform:translateY(-50%);background:#fff;padding:12px;border-radius:16px;text-align:center;color:#10063a;font-weight:800;font-size:clamp(.9rem,2.2vmin,1.9rem);display:none;z-index:4;box-shadow:0 8px 30px rgba(0,0,0,.45)}
+#tel{position:fixed;right:calc(50% + min(700px,64vh)/2 + 3vw);left:auto;top:50%;transform:translateY(-50%);max-width:calc(50% - min(700px,64vh)/2 - 5vw);text-align:center;z-index:4;display:none;background:rgba(15,6,48,.55);border:4px solid var(--cyan);border-radius:20px;padding:2.2vh 1.6vw;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#tel .t1{font-size:clamp(1rem,2.2vmin,2rem);font-weight:700;color:var(--ink)}
+#tel .t2{font-family:'Bungee',Impact,sans-serif;font-size:clamp(1.6rem,4.6vmin,4.4rem);line-height:1.1;color:var(--sun);text-shadow:3px 3px 0 var(--pink);margin:.5vh 0}
+#tel .t3{font-family:'Bungee',Impact,sans-serif;font-size:clamp(1.2rem,3.4vmin,3.2rem);color:var(--cyan);text-shadow:2px 2px 0 var(--pink);overflow-wrap:anywhere}
+body.bar #tel{display:none!important}
+.goal,.bv-goal{transition:opacity .6s;opacity:0}
+body.goalshow .goal,body.goalshow .bv-goal{opacity:1}
 #qrbox img{display:block;width:clamp(140px,var(--qs,32vmin),80vmin);height:auto;margin:0 auto 6px}
 body.disco .stage{animation:dh 1.2s linear infinite}
 @keyframes dh{to{filter:hue-rotate(360deg)}}
@@ -219,6 +226,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 <div id="ann" role="status" aria-live="polite"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="ban" role="status" aria-live="polite"><b id="ban-t"></b><span id="ban-s"></span></div>
+<div id="tel"><div class="t1">📞 Ken je het nummer?</div><div class="t2">Bel Siebren</div><div class="t3" id="tel-n"></div></div>
 <div id="qrbox"><img id="qr-img" alt="QR-code om te doneren"><div id="qr-cap"></div></div>
 <div id="ns" role="alertdialog" aria-live="assertive" aria-labelledby="ns-h"><div class="nsin">
   <div class="nsb">OFFICIËLE MEDEDELING</div>
@@ -276,6 +284,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
   if(!S.v5){S.bpmMan=Math.round(Math.min(S.max,Math.max(S.start,S.start+S.total*S.per)));S.bpmLink=false;S.v5=1;}
   function save(){try{localStorage.setItem('housefm',JSON.stringify(S));}catch(e){}}
   function fmt(x){return Number(x).toLocaleString('nl-NL',{maximumFractionDigits:2});}
+  var lastTot=null,goalT;
   var M={bpm:0,rem:null,pl:false,ts:0},cur=-1,shown=0,raf,ctx,bc,beatOn=false,view='disp';
   try{bc=new BroadcastChannel('housefm');}catch(e){}
   function send(m){try{bc&&bc.postMessage(m);}catch(e){}}
@@ -313,6 +322,9 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
         $('gm-d').textContent=Array(gs+1).join('●')+Array(gn-gs+1).join('○');
         $('gm-t').textContent=S.gmShow?(S.gmWin?'Winnaar: '+S.gmWin+' 🎉':'Het antwoord!'):'Hint '+gs+' van '+gn;
         $('gm-v').textContent=S.gmShow?'':(S.gmV?'💬 '+S.gmV:'');$('gm-c').textContent=S.gmShow?'':((S.gmTxt||'')+(S.gmTel?'  ·  '+S.gmTel:''));}}
+    var tn=(S.gmTel||'').trim(),tl=$('tel');tl.style.display=tn?'block':'none';$('tel-n').textContent=tn;
+    if(lastTot===null)lastTot=S.total;else if(S.total>lastTot){document.body.classList.add('goalshow');clearTimeout(goalT);goalT=setTimeout(function(){document.body.classList.remove('goalshow');},10000);}
+    lastTot=S.total;
     var qb=$('qrbox'),qok=S.qrOn&&/^(https:\/\/|data:image\/)/.test(S.qr||'');qb.style.display=qok?'block':'none';
     if(qok){var qi=$('qr-img');if(qi.getAttribute('src')!==S.qr)qi.src=S.qr;$('qr-cap').textContent=S.qrT||'';qb.style.setProperty('--qs',(Number(S.qrSize)>0?Number(S.qrSize):32)+'vmin');}
   }
