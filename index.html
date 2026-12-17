@@ -410,7 +410,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     else if(m.t==='sp'){var q=$('spst');if(q)q.textContent='Spotify: '+m.s;}
     else if(m.t==='m'){M={bpm:m.bpm,rem:m.rem,pl:m.pl,on:m.on,ts:Date.now()};}
     else if(m.t==='np'){if(view==='disp'){spTitle=m.ti||'';spArtist=m.ar||'';spText=m.tx||'';cover=m.cv||'';spDur=m.du||0;spProg=m.pr||0;spT0=Date.now();renderNp();}}
-    else if(view==='disp'){if(m.t==='pop')pop(m.n);else if(m.t==='call')showCall(m.k);else if(m.t==='beat'){beatOn=m.on;playBeat(m.on);}else if(m.t==='ms')surprise(m.l,m.a,m.f);else if(m.t==='fxc')confetti(220);}
+    else if(view==='disp'){if(m.t==='pop')pop(m.n);else if(m.t==='call')showCall(m.k);else if(m.t==='beat'){beatOn=m.on;playBeat(m.on);}else if(m.t==='ms')surprise(m.l,m.a,m.f);else if(m.t==='fxc')confetti(220);else if(m.t==='ping')send({t:'pong'});}
   }
   if(bc)bc.onmessage=function(e){onMsg(e.data);};
   addEventListener('storage',function(e){if(e.key==='housefm'&&e.newValue){try{Object.assign(S,JSON.parse(e.newValue));apply();sync();}catch(x){}}});

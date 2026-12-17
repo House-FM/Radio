@@ -198,7 +198,7 @@ body.ctl #gm{display:none!important}
 #ann{position:fixed;left:50%;bottom:22vh;transform:translate(-50%,30px);opacity:0;max-width:86vw;background:var(--sun);color:#10063a;padding:14px 28px;border-radius:18px;font-weight:800;font-size:clamp(1.2rem,3.4vw,3rem);text-align:center;box-shadow:6px 6px 0 var(--pink);z-index:7;pointer-events:none;transition:all .45s}
 #ann.show{opacity:1;transform:translate(-50%,0)}
 body.ctl #fx,body.ctl #ban,body.ctl #qrbox,body.ctl #ns,body.ctl #cd,body.ctl #ann{display:none!important}
-#pg-plan[hidden],#pg-game[hidden]{display:none}
+#pg-plan[hidden],#pg-game[hidden],#pg-check[hidden]{display:none}
 #ns-bar{display:none;align-items:center;gap:12px;flex-wrap:wrap;background:#d91e2b;color:#fff;padding:10px 14px;border-radius:12px;margin:10px 0;font-weight:700}
 #ns-bar.on{display:flex}
 #plan-strip{display:none;padding:8px 14px;margin:8px 0;cursor:pointer;text-align:left;font-weight:700;border-width:2px}
@@ -212,6 +212,20 @@ body.ctl #fx,body.ctl #ban,body.ctl #qrbox,body.ctl #ns,body.ctl #cd,body.ctl #a
 .pnr input.dur{flex:0 0 78px!important;width:78px;text-align:center}
 .pnr select{flex:0 0 auto;min-width:0}
 #panel .pnr button{padding:6px 10px}
+.acc{background:rgba(15,6,48,.55);border-radius:12px;margin:8px 0;padding:0 14px}
+.acc>summary{cursor:pointer;padding:12px 0;font-weight:700;color:var(--cyan);font-size:1.02rem;list-style:none}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary::before{content:'▸ '}.acc[open]>summary::before{content:'▾ '}
+.accb{padding-bottom:12px}
+.sh{margin:14px 0 4px;font-size:.85rem;color:var(--sun);text-transform:uppercase;letter-spacing:.06em}
+#lights{display:flex;gap:8px;flex-wrap:wrap}
+.lt{padding:4px 12px;border-radius:99px;font-size:.85rem;font-weight:700;background:#555;color:#fff}
+.lt.ok{background:#137a45}.lt.bad{background:#d91e2b}.lt.idle{background:#555}
+body.volman .vol-only{display:none!important}
+.steps{margin:6px 0 10px 20px;line-height:1.7}
+.ckr{display:flex;gap:10px;align-items:flex-start;padding:8px 12px;border-radius:10px;background:rgba(15,6,48,.55);margin:6px 0;border-left:6px solid var(--cyan)}
+.ckr.ok{border-left-color:#3ddc84}.ckr.bad{border-left-color:#ff5a5f}
+.ckr .ic{font-size:1.2rem}.ckr small{display:block;opacity:.85}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*{animation-duration:3s!important}}
 </style>
@@ -259,11 +273,11 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 </div></div>
 <section id="panel" aria-label="Bediening">
   <div class="hd"><div><h2>Bediening</h2><p class="ro" id="ro"></p></div>
-  <p><a class="btn" id="open" target="_blank" rel="noopener">🖥 Open het scherm (voor het digibord)</a></p></div>
-  <p style="font-size:.85rem;opacity:.85">Open het scherm in een tweede tabblad of venster van dezelfde browser en sleep het naar het digibord. Sneltoetsen werken als dit tabblad actief is.</p>
+  <div id="lights"><span class="lt idle" id="lt-sp">🎵 Spotify</span><span class="lt idle" id="lt-sc">🖥 Scherm</span><span class="lt idle" id="lt-co">👥 Co-host</span></div>
+  <p><a class="btn" id="open" target="_blank" rel="noopener">🖥 Open het scherm</a></p></div>
   <div id="plan-strip" class="tk none" role="button" tabindex="0" aria-label="Open het draaiboek"></div>
   <div id="ns-bar" role="alert">🛑 NOODSTOP ACTIEF: het scherm toont de officiële mededeling. <button id="ns-off" class="alt">Hervat uitzending</button></div>
-  <div class="tabs"><button id="tab-main" aria-pressed="true">🎛 Bediening</button><button id="tab-list" aria-pressed="false">🎵 Playlist</button><button id="tab-plan" aria-pressed="false">📋 Draaiboek</button><button id="tab-game" aria-pressed="false">🥁 Raad de beat</button></div>
+  <div class="tabs"><button id="tab-main" aria-pressed="true">🎛 Bediening</button><button id="tab-list" aria-pressed="false">🎵 Playlist</button><button id="tab-plan" aria-pressed="false">📋 Draaiboek</button><button id="tab-game" aria-pressed="false">🥁 Raad de beat</button><button id="tab-check" aria-pressed="false">✅ Check</button></div>
   <details class="lay"><summary>⚙ Indeling aanpassen</summary>
     <label><input type="checkbox" data-lay="talk"> Timer</label>
     <label><input type="checkbox" data-lay="blk-qa"> Snelle acties</label>
@@ -283,12 +297,12 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
       <div class="tf">
         <label>Praattijd (sec)<input type="number" id="tk-sec" min="0" step="0.5"></label>
         <label>BPM<input type="number" id="tk-bpm" min="40" max="220" step="0.5"></label>
-        <label>Opbouw (sec)<input type="number" id="tk-ramp" min="1" step="0.5"></label>
+        <label class="vol-only">Opbouw (sec)<input type="number" id="tk-ramp" min="1" step="0.5"></label>
         <label style="grid-column:1/-1">Notitie voor dit nummer (zie je in de timer)<input type="text" id="tk-note" maxlength="200" placeholder="bijv. noem het bedrag"></label>
       </div>
-      <div class="r"><button id="tk-m5" class="alt">Praattijd −5 s</button><button id="tk-p5" class="alt">+5 s</button><button id="tk-vt" class="alt">Test volume</button></div>
+      <div class="r"><button id="tk-m5" class="alt">Praattijd −5 s</button><button id="tk-p5" class="alt">+5 s</button><button id="tk-vt" class="alt vol-only">Test volume</button></div>
       <p id="vwhy" style="font-size:.85rem;margin:2px 0 0"></p>
-      <p id="vst" style="font-size:.85rem;margin:2px 0 0"></p>
+      <p id="vst" class="vol-only" style="font-size:.85rem;margin:2px 0 0"></p>
     </div>
     <div id="blk-qa" data-blk><h3 class="qh">Snelle acties</h3>
     <div class="qh" style="margin-top:6px">Donatie</div>
@@ -322,7 +336,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <div class="qa"><button class="qb" id="annb"><i>📣</i><b id="annb-l">Aankondiging tonen</b><kbd>A</kbd></button></div>
     <div class="qh">Praten en veiligheid</div>
     <div class="qa">
-      <button class="qb" id="duck"><i>🎙</i><b>Praatknop (vasthouden)</b><kbd>Spatie</kbd></button>
+      <button class="qb vol-only" id="duck"><i>🎙</i><b>Praatknop (vasthouden)</b><kbd>Spatie</kbd></button>
       <button class="qb" id="nsb" style="background:#d91e2b;color:#fff"><i>🛑</i><b>Noodstop</b><kbd>Esc</kbd></button>
       <button class="qb" id="nsf" style="background:#8f1219;color:#fff"><i>🔥</i><b>Brand / ontruiming</b></button>
     </div>
@@ -330,9 +344,30 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     </div>
   </div>
   <div class="colR" id="blk-set" data-blk>
-    <h3>Eigen bedrag</h3>
+    <h3 class="qh">Instellingen</h3>
+    <details class="acc"><summary>⏱ Praat-timer</summary><div class="accb"><h4 class="sh">Praat-timer</h4>
+    <label><input type="checkbox" data-k="volMan"> Ik regel het volume zelf (met sliders): de app past het volume nooit aan</label>
+    <label class="vol-only"><input type="checkbox" data-k="volauto"> Muziek automatisch zacht tijdens het praten en hard bij de bas (Spotify Premium)</label>
+    <label>Oranje vanaf (seconden voor de bas)<input type="number" data-k="warn" min="1"></label>
+    <label>Rood vanaf (seconden voor de bas)<input type="number" data-k="red" min="1"></label>
+    <label class="vol-only">Zacht volume (%)<input type="number" data-k="soft" min="0" max="100"></label>
+    <label class="vol-only">Standaard opbouw naar de bas (seconden)<input type="number" data-k="ramp" min="1"></label>
+    <label class="vol-only">Hard volume (%)<input type="number" data-k="loud" min="0" max="100"></label>
+    <label>Praattijd voor nummers zonder tijd (seconden, 0 = geen timer)<input type="number" data-k="dflt" min="0"></label>
+    <h4 class="sh">Opgeslagen praattijden</h4>
+    <div class="tkl" id="tk-list"></div>
+    </div></details>
+<details class="acc"><summary>💶 Donaties en doel</summary><div class="accb"><h4 class="sh">Eigen bedrag</h4>
     <div class="r"><input type="number" id="amt" min="0" step="0.5" placeholder="Eigen bedrag" aria-label="Eigen bedrag in euro"><button id="addamt">Toevoegen</button></div>
-    <h3>Koppelen: co-host en stream</h3>
+    <h4 class="sh">Opbrengst</h4>
+    <label>Doel (€)<input type="number" data-k="goal" min="1"></label>
+    <label>Opgehaald (€)<input type="number" data-k="total" min="0" step="0.5"></label>
+    <h4 class="sh">BPM</h4>
+    <label>Start-bpm<input type="number" data-k="start" min="40" max="200"></label>
+    <label>Maximum-bpm<input type="number" data-k="max" min="40" max="220"></label>
+    <label>BPM erbij per euro<input type="number" data-k="per" min="0" step="0.1"></label>
+    </div></details>
+<details class="acc"><summary>🔗 Koppelen (co-host, scherm op afstand, stream)</summary><div class="accb">
     <p style="font-size:.85rem;margin:2px 0">Start koppelen geeft een code. Een co-host vult die in. Streamsoftware (zoals OBS) gebruikt de links hieronder; de code blijft hetzelfde, ook na herstarten.</p>
     <div class="r"><button id="co-start">Start koppelen</button><button id="co-stop" class="alt">Stop</button><button id="co-new" class="alt">Nieuwe code</button></div>
     <p id="co-hst" style="font-size:1.4rem;font-weight:700;letter-spacing:.15em;margin:6px 0"></p>
@@ -341,10 +376,8 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <label>Link voor OBS: volledig scherm<input type="text" id="co-obs2" readonly></label>
     <label><input type="checkbox" data-k="coplay"> Co-host mag nummers kiezen en pauze/volgende gebruiken</label>
     <label><input type="checkbox" data-k="coedit"> Co-host mag praattijd en BPM aanpassen</label>
-    <h3>Telefoon en muziek</h3>
-    <label>Naam beller of gebelde<input type="text" data-k="name" placeholder="bijv. burgemeester"></label>
-    <label><input type="checkbox" data-k="ring"> Belgeluid aan</label>
-    <h3>Spotify</h3>
+    </div></details>
+<details class="acc"><summary>🎵 Spotify en telefoon</summary><div class="accb"><h4 class="sh">Spotify</h4>
     <label>Client ID (uit developer.spotify.com)<input type="text" id="cid" autocomplete="off"></label>
     <label>Redirect URI (exact zo in je Spotify-app zetten)<input type="text" id="ruri" readonly></label>
     <div class="r"><button id="sp-login">Inloggen met Spotify</button><button id="sp-out" class="alt">Uitloggen</button></div>
@@ -352,52 +385,43 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <label><input type="checkbox" data-k="one"> Eén nummer per keer (stopt na het nummer)</label>
     <label><input type="checkbox" data-k="np"> Toon het nummer in het huis</label>
     <label>Handmatig (overschrijft Spotify)<input type="text" data-k="manual" placeholder="bijv. Daft Punk, One More Time"></label>
-    <h3>Praat-timer</h3>
-    <label><input type="checkbox" data-k="volauto"> Muziek automatisch zacht tijdens het praten en hard bij de bas (Spotify Premium)</label>
-    <label>Oranje vanaf (seconden voor de bas)<input type="number" data-k="warn" min="1"></label>
-    <label>Rood vanaf (seconden voor de bas)<input type="number" data-k="red" min="1"></label>
-    <label>Zacht volume (%)<input type="number" data-k="soft" min="0" max="100"></label>
-    <label>Standaard opbouw naar de bas (seconden)<input type="number" data-k="ramp" min="1"></label>
-    <label>Hard volume (%)<input type="number" data-k="loud" min="0" max="100"></label>
-    <label>Praattijd voor nummers zonder tijd (seconden, 0 = geen timer)<input type="number" data-k="dflt" min="0"></label>
-    <h3>Opgeslagen praattijden</h3>
-    <div class="tkl" id="tk-list"></div>
-    <h3>Noodstop (officiële mededeling)</h3>
+    <h4 class="sh">Telefoon</h4>
+    <label>Naam beller of gebelde<input type="text" data-k="name" placeholder="bijv. burgemeester"></label>
+    <label><input type="checkbox" data-k="ring"> Belgeluid aan</label>
+    </div></details>
+<details class="acc"><summary>🛑 Noodstop</summary><div class="accb">
     <label>Reden<select data-k="nsR"><option value="tech">Technische onderbreking</option><option value="fire">Brand / ontruiming</option><option value="safe">Belangrijke mededeling / veiligheid</option><option value="pause">Korte pauze</option></select></label>
     <label>Eigen tekst (leeg = standaardtekst bij de reden)<input type="text" data-k="nsC"></label>
-    <h3>Mijlpalen en verrassingen</h3>
-    <label>Mijlpalen in euro (met komma's; het doel telt altijd mee)<input type="text" data-k="ms"></label>
-    <div class="r"><button class="alt" data-fx="0">🎉 Confetti</button><button class="alt" data-fx="1">🎆 Vuurwerk</button><button class="alt" data-fx="2">🏠 Regen</button><button class="alt" data-fx="3">🪩 Disco</button><button class="alt" data-fx="4">🏆 Finale</button></div>
-    <p style="font-size:.8rem;opacity:.8;margin:2px 0">Elke volgende mijlpaal is groter; bij het doel volgt de finale. De knoppen hierboven laten het effect op het scherm zien.</p>
-    <h3>QR-code voor het scherm</h3>
-    <label><input type="checkbox" data-k="qrOn"> QR-code tonen op het scherm</label>
-    <label>Link naar de QR-afbeelding (https://… of data:image)<input type="text" data-k="qr"></label>
-    <label>Of kies een afbeelding van deze Mac (max 400 KB)<input type="file" id="qr-file" accept="image/*"></label>
-    <label>Tekst bij de QR-code<input type="text" data-k="qrT"></label>
-    <h3>Back-up</h3>
-    <div class="r"><button id="bk-out" class="alt">Exporteren</button><button id="bk-in" class="alt">Importeren</button><input type="file" id="bk-file" accept="application/json" hidden></div>
-    <p style="font-size:.8rem;opacity:.8;margin:2px 0">Bewaart je praattijden, notities, BPM en instellingen in een bestand.</p>
-    <h3>Aankondiging op het scherm</h3>
+    </div></details>
+<details class="acc"><summary>📣 Aankondiging en aftelklok</summary><div class="accb"><h4 class="sh">Aankondiging op het scherm</h4>
     <label>Tekst<input type="text" data-k="annT" list="annl" placeholder="bijv. De loterij begint over 5 minuten"></label>
     <datalist id="annl"><option value="De loterij begint over 5 minuten"><option value="Scan de QR-code om te doneren"><option value="Dank aan al onze gevers!"><option value="Zo meteen: een speciale gast!"><option value="Blijf kijken, de uitzending gaat zo verder"></datalist>
     <label>Automatisch verbergen na (seconden, 0 = blijft staan)<input type="number" data-k="annD" min="0"></label>
-    <h3>Aftelklok einde van de show</h3>
+    <h4 class="sh">Aftelklok einde van de show</h4>
     <label><input type="checkbox" data-k="cdOn"> Aftelklok tonen op het scherm</label>
     <label>Eindtijd van de show<input type="time" id="cd-time"></label>
     <div class="r"><input type="number" id="cd-min" min="1" placeholder="Minuten vanaf nu" aria-label="Minuten vanaf nu"><button id="cd-go" class="alt">Start aftelling</button><button id="cd-clr" class="alt">Wis</button></div>
     <label>Toon de klok pas in de laatste (minuten, 0 = altijd)<input type="number" data-k="cdFrom" min="0"></label>
     <p id="cd-st" style="font-size:.85rem;margin:2px 0"></p>
-    <h3>BPM</h3>
-    <label>Start-bpm<input type="number" data-k="start" min="40" max="200"></label>
-    <label>Maximum-bpm<input type="number" data-k="max" min="40" max="220"></label>
-    <label>BPM erbij per euro<input type="number" data-k="per" min="0" step="0.1"></label>
-    <h3>Opbrengst</h3>
-    <label>Doel (€)<input type="number" data-k="goal" min="1"></label>
-    <label>Opgehaald (€)<input type="number" data-k="total" min="0" step="0.5"></label>
-    <h3>Tekst en kleuren</h3>
+    </div></details>
+<details class="acc"><summary>🎉 Mijlpalen en QR-code</summary><div class="accb"><h4 class="sh">Mijlpalen en verrassingen</h4>
+    <label>Mijlpalen in euro (met komma's; het doel telt altijd mee)<input type="text" data-k="ms"></label>
+    <div class="r"><button class="alt" data-fx="0">🎉 Confetti</button><button class="alt" data-fx="1">🎆 Vuurwerk</button><button class="alt" data-fx="2">🏠 Regen</button><button class="alt" data-fx="3">🪩 Disco</button><button class="alt" data-fx="4">🏆 Finale</button></div>
+    <p style="font-size:.8rem;opacity:.8;margin:2px 0">Elke volgende mijlpaal is groter; bij het doel volgt de finale. De knoppen hierboven laten het effect op het scherm zien.</p>
+    <h4 class="sh">QR-code voor het scherm</h4>
+    <label><input type="checkbox" data-k="qrOn"> QR-code tonen op het scherm</label>
+    <label>Link naar de QR-afbeelding (https://… of data:image)<input type="text" data-k="qr"></label>
+    <label>Of kies een afbeelding van deze Mac (max 400 KB)<input type="file" id="qr-file" accept="image/*"></label>
+    <label>Tekst bij de QR-code<input type="text" data-k="qrT"></label>
+    </div></details>
+<details class="acc"><summary>🎨 Uiterlijk en back-up</summary><div class="accb"><h4 class="sh">Tekst en kleuren</h4>
     <label>Titel<input type="text" data-k="title"></label>
     <label>Ondertitel<input type="text" data-k="sub"></label>
     <div class="cols"><label>Roze<input type="color" data-k="pink"></label><label>Geel<input type="color" data-k="sun"></label><label>Cyaan<input type="color" data-k="cyan"></label></div>
+  <h4 class="sh">Back-up</h4>
+    <div class="r"><button id="bk-out" class="alt">Exporteren</button><button id="bk-in" class="alt">Importeren</button><input type="file" id="bk-file" accept="application/json" hidden></div>
+    <p style="font-size:.8rem;opacity:.8;margin:2px 0">Bewaart je praattijden, notities, BPM en instellingen in een bestand.</p>
+    </div></details>
   </div>
   </div></div>
   <div id="pg-list" hidden>
@@ -408,6 +432,25 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <p id="pl-st" style="font-size:.9rem;margin:4px 0"></p>
     <p style="font-size:.8rem;opacity:.8;margin:2px 0">▶ speelt het nummer meteen. Staat "Eén nummer per keer" uit, dan loopt de lijst daarna door en kun je met ＋ een nummer in de wachtrij zetten. Er moet een Spotify-apparaat actief zijn, bijvoorbeeld de web player.</p>
     <div id="pl-rows"></div>
+  </div>
+  <div id="pg-check" hidden>
+    <h3 class="qh">Startklaar maken</h3>
+    <ol class="steps">
+      <li>Zet Spotify klaar op de muziek-laptop: open de web player, druk één keer op play en daarna op pauze.</li>
+      <li>Log hier in bij Spotify als dat nog niet is gebeurd (Bediening → Instellingen → Spotify en muziek).</li>
+      <li>Open het scherm voor achter jullie: <button id="ck-open" class="alt">🖥 Open het scherm</button> Sleep dat venster naar het grote scherm en druk daar op F voor beeldvullend.</li>
+      <li>Druk op <b>Alles controleren</b> en kijk of alles groen is.</li>
+    </ol>
+    <div class="plbar"><button id="ck-run">✅ Alles controleren</button></div>
+    <div id="ck-rows"></div>
+    <h3 class="qh">Als er iets misgaat</h3>
+    <ul class="steps">
+      <li><b>Geen internet:</b> zet de hotspot van je telefoon aan en verbind de laptop daarmee. De muziek en de timer werken daarna weer.</li>
+      <li><b>Spotify doet raar:</b> ververs de Spotify-pagina (F5), druk op play en klik hier weer op "Alles controleren". Je kunt de muziek ook gewoon in Spotify zelf bedienen.</li>
+      <li><b>Scherm zwart of weg:</b> open het scherm opnieuw met de knop hierboven.</li>
+      <li><b>Alles tegelijk stuk:</b> draai gewoon door met de sliders. De timer en het draaiboek zijn alleen een hulp.</li>
+      <li><b>Echt noodgeval:</b> druk op Esc of op de rode knop. De muziek stopt en het scherm toont een melding.</li>
+    </ul>
   </div>
   <div id="pg-game" hidden>
     <h3 class="qh">Raad de beat</h3>
@@ -497,9 +540,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)};
-  var S={title:'House FM',sub:'Live vanuit het glazen huis, voor KiKa',np:true,manual:'',start:70,max:170,per:.4,goal:250,total:0,name:'',ring:true,qr:'',qrOn:false,qrT:'Doneer direct',ms:'25,50,100,150',msd:[],nsOn:false,nsR:'tech',nsC:'',nsH:'',nsM:'',nsAt:0,annOn:false,annT:'',annD:30,cdOn:false,cdFrom:0,endTs:0,warn:15,red:5,soft:35,ramp:8,planAdv:true,planAuto:false,planLink:true,planLen:60,gmOn:false,gmStage:0,gmN:4,gmShow:false,gmAns:'',gmWin:'',gmTxt:'Bel en win een oliebollen-coupon!',gmTel:'',one:true,coplay:true,coedit:true,loud:100,volauto:true,dflt:0,pink:'#ff4fa3',sun:'#ffd23f',cyan:'#3de0e0'};
+  var S={title:'House FM',sub:'Live vanuit het glazen huis, voor KiKa',np:true,manual:'',start:70,max:170,per:.4,goal:250,total:0,name:'',ring:true,qr:'',qrOn:false,qrT:'Doneer direct',ms:'25,50,100,150',msd:[],nsOn:false,nsR:'tech',nsC:'',nsH:'',nsM:'',nsAt:0,annOn:false,annT:'',annD:30,cdOn:false,cdFrom:0,endTs:0,warn:15,red:5,soft:35,ramp:8,planAdv:true,planAuto:false,planLink:true,planLen:60,gmOn:false,gmStage:0,gmN:4,gmShow:false,gmAns:'',gmWin:'',gmTxt:'Bel en win een oliebollen-coupon!',gmTel:'',one:true,coplay:true,coedit:true,loud:100,volauto:false,volMan:true,dflt:0,pink:'#ff4fa3',sun:'#ffd23f',cyan:'#3de0e0'};
   try{Object.assign(S,JSON.parse(localStorage.getItem('housefm')||'{}'));}catch(e){}
   if(S.v2!==3){S.soft=35;S.ramp=S.ramp||8;S.v2=3;}
+  if(!S.v4){S.volMan=true;S.volauto=false;S.v4=1;}
   function save(){try{localStorage.setItem('housefm',JSON.stringify(S));}catch(e){}}
   function fmt(x){return Number(x).toLocaleString('nl-NL',{maximumFractionDigits:2});}
   var M={bpm:0,rem:null,pl:false,ts:0},cur=-1,shown=0,raf,ctx,bc,beatOn=false,view='disp';
@@ -635,7 +679,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     if(m.t==='s'){Object.assign(S,m.S);apply();sync();}
     else if(m.t==='sp'){var q=$('spst');if(q)q.textContent='Spotify: '+m.s;}
     else if(m.t==='m'){M={bpm:m.bpm,rem:m.rem,pl:m.pl,on:m.on,ts:Date.now()};}
-    else if(view==='disp'){if(m.t==='pop')pop(m.n);else if(m.t==='call')showCall(m.k);else if(m.t==='beat'){beatOn=m.on;playBeat(m.on);}else if(m.t==='ms')surprise(m.l,m.a,m.f);else if(m.t==='fxc')confetti(220);}
+    else if(view==='disp'){if(m.t==='pop')pop(m.n);else if(m.t==='call')showCall(m.k);else if(m.t==='beat'){beatOn=m.on;playBeat(m.on);}else if(m.t==='ms')surprise(m.l,m.a,m.f);else if(m.t==='fxc')confetti(220);else if(m.t==='ping')send({t:'pong'});}
   };
   addEventListener('storage',function(e){if(e.key==='housefm'&&e.newValue){try{Object.assign(S,JSON.parse(e.newValue));apply();sync();}catch(x){}}});
 
@@ -803,6 +847,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     coSendTracks();
   }
   function vol(p,force){
+    if(S.volMan)return Promise.resolve();
     var now=Date.now();if(!force&&(p===lastVol||now-lastVolT<400))return;lastVol=p;lastVolT=now;
     return api('PUT','/me/player/volume?volume_percent='+p).then(async function(r){
       var q=$('vst');
@@ -857,9 +902,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     var ri=$('tk-ramp');if(document.activeElement!==ri){var tt=times[spId];ri.value=(tt&&tt.r)||'';ri.placeholder=S.ramp||8;}
     var bi=$('tk-bpm');if(document.activeElement!==bi)bi.value=spId?(songBpm()||''):'';
     $('tk-man-l').textContent=man?'Stop timer':'Handmatige timer';
-    var why=!S.volauto?'Auto-volume staat uit (zet het aan bij Praat-timer onderaan).':!spId?'Er speelt niets (volgens Spotify).':!spPlaying?'Gepauzeerd.':ts<=0?'Dit nummer heeft geen praattijd, dus geen volume-regeling.':man?'Handmatige timer: volume wordt niet geregeld.':'Auto-volume actief.';
+    var why=S.volMan?'Volume regel jij zelf met de sliders; de timer werkt gewoon.':!S.volauto?'Auto-volume staat uit (zet het aan bij Praat-timer onderaan).':!spId?'Er speelt niets (volgens Spotify).':!spPlaying?'Gepauzeerd.':ts<=0?'Dit nummer heeft geen praattijd, dus geen volume-regeling.':man?'Handmatige timer: volume wordt niet geregeld.':'Auto-volume actief.';
     $('vwhy').textContent=why;
     // volume: zacht tot vlak voor de bas, dan in 2 seconden omhoog
+    document.body.classList.toggle('volman',!!S.volMan);
     if(duckHeld)duckF=1;else if(duckF>0)duckF=Math.max(0,duckF-.34);
     var base=null;
     if(S.volauto&&spPlaying&&spId&&ts>0&&!man&&!gmBusy)base=volAt(posMs()/1000,ts);
@@ -980,10 +1026,11 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     $('tab-main').setAttribute('aria-pressed',n==='main');$('tab-list').setAttribute('aria-pressed',n==='list');
     $('pg-plan').hidden=n!=='plan';$('tab-plan').setAttribute('aria-pressed',n==='plan');
     if(n==='plan')renderPlan();
+    $('pg-check').hidden=n!=='check';$('tab-check').setAttribute('aria-pressed',n==='check');
     $('pg-game').hidden=n!=='game';$('tab-game').setAttribute('aria-pressed',n==='game');if(n==='game')gmRender();
     if(n==='list'){if(!$('pl-sel').options.length)loadPlaylists();else renderTracks();}
   }
-  $('tab-main').onclick=function(){showPage('main');};$('tab-list').onclick=function(){showPage('list');};$('tab-plan').onclick=function(){showPage('plan');};$('tab-game').onclick=function(){showPage('game');};
+  $('tab-main').onclick=function(){showPage('main');};$('tab-list').onclick=function(){showPage('list');};$('tab-plan').onclick=function(){showPage('plan');};$('tab-game').onclick=function(){showPage('game');};$('tab-check').onclick=function(){showPage('check');};
   $('pl-sel').onchange=loadTracks;$('pl-reload').onclick=loadPlaylists;$('pl-q').addEventListener('input',renderTracks);
   document.querySelectorAll('[data-k=one]').forEach(function(e){e.addEventListener('change',function(){setTimeout(renderTracks,0);});});
   setInterval(function(){if(!$('pg-list').hidden&&spId!==lastRow&&plTracks.length)renderTracks();},2000);
@@ -1146,7 +1193,7 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     if(S.nsOn)return;var kk=k||S.nsR,t=NST[kk]||NST.tech;
     S.nsOn=true;S.nsK=kk;S.nsF=t[2]||'';S.nsH=t[0];S.nsM=((kk===S.nsR?(S.nsC||'').trim():'')||t[1]);S.nsAt=Date.now();push();apply();
     if(beatOn)beat();
-    var st=[60,35,15,0],i=0;(function f(){vol(st[i],true);i++;if(i<st.length)setTimeout(f,350);else setTimeout(function(){api('PUT','/me/player/pause');},300);})();
+    if(S.volMan)api('PUT','/me/player/pause');else{var st=[60,35,15,0],i=0;(function f(){vol(st[i],true);i++;if(i<st.length)setTimeout(f,350);else setTimeout(function(){api('PUT','/me/player/pause');},300);})();}
   }
   function nsStop(){
     if(!S.nsOn)return;S.nsOn=false;push();apply();
@@ -1373,7 +1420,7 @@ var DEFM=[['Intro-jingle',20,'extra'],['Welkom en uitleg: het glazen huis voor K
     if(gmAud){try{gmAud.pause();}catch(e){}gmAud=null;}
     if(gmBusy){api('PUT','/me/player/pause');}gmBusy=false;if(!quiet)gmMsg('Geluid gestopt.');
   }
-  function gmFade(){var st=[60,30,0],i=0;(function f(){vol(st[i],true);i++;if(i<st.length)setTimeout(f,250);else setTimeout(function(){api('PUT','/me/player/pause');gmBusy=false;vol(Math.round(S.loud),true);},300);})();}
+  function gmFade(){if(S.volMan){api('PUT','/me/player/pause');gmBusy=false;return;}var st=[60,30,0],i=0;(function f(){vol(st[i],true);i++;if(i<st.length)setTimeout(f,250);else setTimeout(function(){api('PUT','/me/player/pause');gmBusy=false;vol(Math.round(S.loud),true);},300);})();}
   function gmPlayFile(st,k){
     idbGet(st.id).then(function(blob){
       if(!blob){gmMsg('Hint '+(k+1)+': geen mp3 gevonden. Kies het bestand opnieuw.');return;}
@@ -1416,6 +1463,53 @@ var DEFM=[['Intro-jingle',20,'extra'],['Welkom en uitleg: het glazen huis voor K
   $('gm-new').onclick=function(){if(!confirm('Een nieuw spel beginnen? De hints, de mp3-bestanden en de beller-lijst worden gewist.'))return;gmStop(true);GM.stages.forEach(function(st){idbDel(st.id);});GM={tid:'',uri:'',ans:'',bpm:0,stages:[],stage:0,log:[]};gmSave();S.gmOn=false;S.gmShow=false;S.gmAns='';S.gmWin='';S.gmV='';S.gmStage=0;push();apply();gmRender();};
   $('gm-ca').onclick=function(){var n=$('gm-cn').value.trim(),g=$('gm-cg').value.trim();if(!n&&!g)return;GM.log.unshift({t:new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'}),n:n||'(onbekend)',g:g});$('gm-cn').value='';$('gm-cg').value='';gmSave();gmRender();};
   gmRender();
+
+  // ===== lampjes bovenin en de check =====
+  var gotPong=0;if(bc)bc.addEventListener('message',function(e){if(e.data&&e.data.t==='pong')gotPong=Date.now();});
+  function lightsTick(){
+    try{bc&&bc.postMessage({t:'ping'});}catch(e){}
+    var tok=!!lsGet('sp_tok'),sp=$('lt-sp');
+    sp.className='lt '+(!tok?'bad':(spId?'ok':'idle'));sp.textContent='🎵 '+(!tok?'Spotify: niet ingelogd':(spId?'Spotify: speelt':'Spotify: klaar'));
+    var sc=$('lt-sc'),ok=(screens&&screens.length>0)||(Date.now()-gotPong<9000);
+    sc.className='lt '+(ok?'ok':'bad');sc.textContent='🖥 '+(ok?'Scherm verbonden':'Scherm niet gevonden');
+    var co=$('lt-co'),cn=conns&&conns.length;co.className='lt '+(cn?'ok':'idle');co.textContent='👥 '+(cn?'Co-host verbonden':'Geen co-host');
+  }
+  hbAdd(4000,lightsTick);setTimeout(lightsTick,300);
+  $('ck-open').onclick=function(){window.open(location.href.split('?')[0].split('#')[0].replace(/controller\.html$/,'index.html'),'housefm_screen');};
+  async function runCheck(){
+    var box=$('ck-rows');box.textContent='⏳ Bezig met controleren...';var rows=[];
+    function add(st,t,d,h){rows.push({st:st,t:t,d:d,h:h||''});}
+    add(navigator.onLine?'ok':'bad','Internet',navigator.onLine?'verbonden':'geen verbinding','Controleer het wifi of zet de hotspot van je telefoon aan.');
+    var tk=null;try{tk=await token();}catch(e){}
+    add(tk?'ok':'bad','Spotify ingelogd',tk?'ja':'nee','Ga naar Bediening → Instellingen → Spotify en telefoon en klik op "Inloggen met Spotify".');
+    if(tk){
+      try{var r=await api('GET','/me/player/devices');
+        if(r&&r.ok){var j=await r.json(),ds=j.devices||[],act=ds.filter(function(d){return d.is_active;})[0];
+          add(act?'ok':'bad','Muziek-apparaat',act?'actief: '+act.name:(ds.length?'gevonden, maar niet actief ('+ds.map(function(d){return d.name;}).join(', ')+')':'geen apparaat gevonden'),'Open Spotify op de muziek-laptop, druk één keer op play en daarna op pauze. Klik dan weer op "Alles controleren".');}
+        else add('bad','Muziek-apparaat','kon niet controleren'+(r?' (fout '+r.status+')':''),'Log opnieuw in bij Spotify.');
+      }catch(e){add('bad','Muziek-apparaat','kon niet controleren','Controleer de internetverbinding.');}
+    }
+    var before=gotPong;try{bc&&bc.postMessage({t:'ping'});}catch(e){}
+    await new Promise(function(r){setTimeout(r,900);});
+    var scOk=(screens&&screens.length>0)||gotPong>before||(Date.now()-gotPong<2000);
+    add(scOk?'ok':'bad','Scherm achter jullie',scOk?'verbonden':'niet gevonden','Klik hierboven op "Open het scherm" en sleep dat venster naar het grote scherm.');
+    add((conns&&conns.length)?'ok':'info','Co-host',(conns&&conns.length)?'verbonden':'niet verbonden (alleen nodig als je een co-host hebt)','');
+    var n=PL.items.filter(function(i){return !i.skip;}).length,tot=0;PL.items.forEach(function(i){if(!i.skip)tot+=i.d;});
+    add(n?'ok':'bad','Draaiboek',PL.name+': '+n+' onderdelen, samen '+mmss(tot),'Open het tabblad Draaiboek.');
+    if(GM.stages.length){
+      var fr=await Promise.all(GM.stages.map(function(st){return st.t==='mp3'?idbGet(st.id):Promise.resolve(true);})),miss=[];
+      GM.stages.forEach(function(st,i){if(!fr[i])miss.push(i+1);});var hasAns=!!(GM.ans||'').trim();
+      add(miss.length||!hasAns?'bad':'ok','Raad de beat',miss.length?'bestand ontbreekt bij hint '+miss.join(', '):(hasAns?GM.stages.length+' hints staan klaar':'het antwoord is nog niet ingevuld'),'Open het tabblad Raad de beat en kies de bestanden opnieuw.');
+    }
+    add('info','Tijd op deze computer',new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'}),'');
+    box.textContent='';
+    rows.forEach(function(x){var d=document.createElement('div');d.className='ckr '+x.st;
+      var ic=document.createElement('span');ic.className='ic';ic.textContent=x.st==='ok'?'✓':(x.st==='bad'?'⚠':'ℹ');
+      var tx=document.createElement('div'),b=document.createElement('b');b.textContent=x.t+': ';tx.appendChild(b);tx.appendChild(document.createTextNode(x.d));
+      if(x.st==='bad'&&x.h){var sm=document.createElement('small');sm.textContent='Wat nu? '+x.h;tx.appendChild(sm);}
+      d.appendChild(ic);d.appendChild(tx);box.appendChild(d);});
+  }
+  $('ck-run').onclick=runCheck;
   apply();sync();renderNp();
 })();
 </script>
